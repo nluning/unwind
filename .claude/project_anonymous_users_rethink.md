@@ -7,6 +7,8 @@ metadata:
 
 Noor is unsure why anonymous device users are persisted in the database at all, and suspects it fills with users who open the app once (raised 2026-11-02, during plan 29 chunk 6). To be reconsidered before more is built on top of anonymous accounts (ADR-012 is device-first).
 
+**Decided 2026-11-27:** keep anonymous accounts, add a daily cleanup job (ADR-013, plan 30). Lazy creation and local-only were rejected for now. Status: ADR proposed, plan not yet implemented; step 0 of the plan is a production count query. Once plan 30 ships, the 401 follow-up below is unblocked.
+
 **Deferred follow-up (plan 29):** a 401 on the outbox flush redirects anonymous users to `/login` (`client.ts` 401 handler) instead of silently re-running `deviceLogin`, as an online boot would. Entries are kept and sent after a reload, so no data is lost. Session lifetime is 30 days, so this is rare. The fix would change the shared 401 behaviour, so don't build it until the anonymous-user question is settled.
 
 **Why:** the fix may change shape or disappear if anonymous users are stored differently (or cleaned up).

@@ -17,3 +17,4 @@ making changes in the listed area.
 | [010](ADR-010-i18n-activity-translations.md) | Slug-based i18n keys for activity content, fallback to English | frontend i18n, activity rendering |
 | [011](ADR-011-node-over-laravel.md) | Node.js + Fastify + TypeScript, hand-built auth/migrations | backend stack |
 | [012](ADR-012-device-first-auth.md) | Auto device-auth on first load; login/onboarding are opt-in menu actions, not gates | router boot, auth flows, onboarding removal, menu structure |
+| [013](ADR-013-anonymous-user-cleanup.md) | Daily in-process job deletes empty anonymous users (no data, no valid session, >30 days old) and expired sessions | anonymous users, sessions, `users` table schema, background jobs |
