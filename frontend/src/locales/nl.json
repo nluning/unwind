@@ -212,7 +212,9 @@
   "theme": {
     "calm": "Rustig",
     "warm": "Warm",
-    "playful": "Speels"
+    "playful": "Speels",
+    "light": "Licht",
+    "dark": "Donker"
   },
   "categories": {
     "Head": "Hoofd",

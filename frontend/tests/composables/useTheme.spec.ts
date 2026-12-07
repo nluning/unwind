@@ -17,4 +17,17 @@ describe('useTheme', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('warm')
     expect(localStorage.getItem('unwind-color-scheme')).toBe('warm')
   })
+
+  it.each(['light', 'dark'] as const)('should accept the %s scheme', async (scheme) => {
+    // Arrange
+    const { setColorScheme } = useTheme()
+
+    // Act
+    setColorScheme(scheme)
+    await nextTick()
+
+    // Assert
+    expect(document.documentElement.getAttribute('data-theme')).toBe(scheme)
+    expect(localStorage.getItem('unwind-color-scheme')).toBe(scheme)
+  })
 })

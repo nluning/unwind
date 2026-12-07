@@ -20,11 +20,8 @@
 
     <div
       v-if="open"
-      class="absolute right-0 top-[calc(100%+8px)] w-72 rounded-xl pt-5 pb-3 px-4 overflow-hidden backdrop-blur-[8px]"
-      :style="{
-        background: 'var(--uw-card, rgba(255,255,255,0.95))',
-        boxShadow: '0 10px 30px rgba(0,0,0,0.14), 0 2px 6px rgba(0,0,0,0.06)',
-      }"
+      class="uw-popover absolute right-0 top-[calc(100%+8px)] w-72 rounded-xl pt-5 pb-3 px-4 overflow-hidden backdrop-blur-[8px]"
+      :style="{ background: 'var(--uw-card, rgba(255,255,255,0.95))' }"
     >
       <div v-if="isFiltering" class="flex justify-end -mt-2 mb-1">
         <IconButton

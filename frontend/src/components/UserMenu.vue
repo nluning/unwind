@@ -15,24 +15,23 @@
 
     <div
       v-if="open"
-      class="absolute right-0 top-[calc(100%+8px)] w-64 rounded-xl py-2 overflow-hidden backdrop-blur-[8px]"
-      :style="{
-        background: 'var(--uw-card, rgba(255,255,255,0.95))',
-        boxShadow: '0 10px 30px rgba(0,0,0,0.14), 0 2px 6px rgba(0,0,0,0.06)',
-      }"
+      class="uw-popover absolute right-0 top-[calc(100%+8px)] w-64 rounded-xl py-2 overflow-hidden backdrop-blur-[8px]"
+      :style="{ background: 'var(--uw-card, rgba(255,255,255,0.95))' }"
     >
       <div class="py-2 px-4">
         <div role="group" :aria-label="$t('menu.theme')" class="flex items-center gap-2">
           <button
             v-for="preset in themes"
             :key="preset.id"
-            class="w-[22px] h-[22px] rounded-[11px] border-2 p-0 cursor-pointer"
-            :class="colorScheme === preset.id ? 'border-uw-ink' : 'border-transparent'"
-            :style="{ background: preset.swatch }"
+            class="w-7 h-7 rounded-full border-2 p-0 cursor-pointer inline-flex items-center justify-center"
+            :class="[colorScheme === preset.id ? 'border-uw-ink' : 'border-transparent', preset.id === 'calm' && 'ml-auto']"
+            :style="{ background: preset.swatch, color: preset.iconColor }"
             :aria-label="$t(`theme.${preset.id}`)"
             :aria-pressed="colorScheme === preset.id"
             @click="setColorScheme(preset.id)"
-          />
+          >
+            <component :is="preset.icon" v-if="preset.icon" :size="14" />
+          </button>
         </div>
       </div>
 
@@ -102,6 +101,8 @@ import ChevronUpIcon from './icons/ChevronUpIcon.vue'
 import ChevronDownIcon from './icons/ChevronDownIcon.vue'
 import InsightsIcon from './icons/menu/InsightsIcon.vue'
 import AccountIcon from './icons/menu/AccountIcon.vue'
+import SunIcon from './icons/SunIcon.vue'
+import MoonIcon from './icons/MoonIcon.vue'
 
 const { colorScheme, setColorScheme } = useTheme()
 const { dismissMenuHint } = useWelcome()
@@ -142,7 +143,9 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', handleKeydown)
 })
 
-const themes: { id: ColorScheme; swatch: string }[] = [
+const themes: { id: ColorScheme; swatch: string; icon?: Component; iconColor?: string }[] = [
+  { id: 'light',   swatch: '#f6f6f5', icon: SunIcon,  iconColor: '#1c1c1c' },
+  { id: 'dark',    swatch: '#151515', icon: MoonIcon, iconColor: '#ececec' },
   { id: 'calm',    swatch: '#6d8c94' },
   { id: 'warm',    swatch: '#db8460' },
   { id: 'playful', swatch: '#3d7a4a' },
