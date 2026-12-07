@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { NetworkError } from '../../src/api/client'
 import { useRouter } from 'vue-router'
 import AccountPage from '../../src/pages/AccountPage.vue'
+import IconButton from '../../src/components/IconButton.vue'
 import ConfirmDeleteButton from '../../src/components/ConfirmDeleteButton.vue'
 import { useAuth } from '../../src/composables/useAuth'
 import { useMemories, type Memory } from '../../src/composables/useMemories'
@@ -122,7 +123,11 @@ describe('AccountPage', () => {
     expect(wrapper.text()).toContain('account.memoryDisableWarning')
 
     // Act
-    await wrapper.find('[data-test="memory-disable-confirm"]').trigger('click')
+    wrapper
+      .findAllComponents(IconButton)
+      .find((button) => button.attributes('data-test') === 'memory-disable-confirm')!
+      .vm.$emit('click')
+    await flushPromises()
 
     // Assert
     expect(setMemoryEnabled).toHaveBeenCalledWith(false)

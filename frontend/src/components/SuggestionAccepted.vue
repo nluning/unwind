@@ -7,31 +7,35 @@
     </div>
 
     <div class="uw-actions mb-12">
-      <button class="uw-actions__secondary" @click="$emit('back')">
-        <ForwardIcon class="-scale-x-100" />
-        {{ $t('nav.back') }}
-      </button>
+      <!-- Same back button as StepActions: ghost icon, name in the aria-label. -->
+      <IconButton
+        :label="$t('nav.back')"
+        variant="ghost"
+        data-test="back"
+        @click="$emit('back')"
+      >
+        <BackIcon :size="22" />
+      </IconButton>
 
       <!-- "Klaar": the user says they've done it, so ask how it went right away
            instead of waiting for the next app open. -->
-      <button
+      <IconButton
         v-if="canFinish"
-        class="uw-actions__primary"
+        :label="$t('suggest.done')"
+        variant="primary"
         data-test="done"
         @click="openForLastAccepted"
       >
-        <span class="uw-badge" aria-hidden="true">
-          <CheckIcon />
-        </span>
-        {{ $t('suggest.done') }}
-      </button>
+        <DoneIcon />
+      </IconButton>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import ForwardIcon from './icons/ForwardIcon.vue'
-import CheckIcon from './icons/CheckIcon.vue'
+import BackIcon from './icons/BackIcon.vue'
+import DoneIcon from './icons/DoneIcon.vue'
+import IconButton from './IconButton.vue'
 import { usePostActivityFeedback } from '../composables/usePostActivityFeedback.js'
 
 defineEmits<{

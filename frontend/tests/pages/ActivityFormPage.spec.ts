@@ -3,7 +3,10 @@ import { flushPromises, shallowMount } from '@vue/test-utils'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ActivityFormPage from '../../src/pages/ActivityFormPage.vue'
+import IconButton from '../../src/components/IconButton.vue'
 import ToggleButton from '../../src/components/ToggleButton.vue'
+import StressRangePicker from '../../src/components/StressRangePicker.vue'
+import DisclosureSection from '../../src/components/DisclosureSection.vue'
 import TextField from '../../src/components/TextField.vue'
 import { NetworkError } from '../../src/api/client'
 import { useActivities } from '../../src/composables/useActivities'
@@ -100,29 +103,58 @@ describe('ActivityFormPage', () => {
     expect(replace).toHaveBeenCalledWith('/activities')
   })
 
-  it('should require the stress range to be in order before saving', async () => {
+  it('should save every stress level (1 to 5) when the user does not choose', async () => {
     // Arrange
     mockRoute()
-    const createActivity = vi.fn()
+    const createActivity = vi.fn().mockResolvedValue(undefined)
     vi.mocked(useActivities).mockReturnValue(makeUseActivitiesMock({ createActivity }))
-    vi.mocked(useRouter).mockReturnValue({
-      push: vi.fn(),
-      replace: vi.fn(),
-    } as unknown as ReturnType<typeof useRouter>)
+    vi.mocked(useRouter).mockReturnValue({ push: vi.fn(), replace: vi.fn() } as unknown as ReturnType<typeof useRouter>)
     const wrapper = await mountPage()
-    await wrapper.findComponent(ToggleButton).vm.$emit('click')
-    // The only raw <input type="number"> elements are the min/max stress
-    // range — duration is a stubbed TextField, not a real <input>, here.
-    const stressInputs = wrapper.findAll('input[type="number"]')
-    await stressInputs[0]!.setValue(5)
-    await stressInputs[1]!.setValue(1)
 
     // Act
     await wrapper.find('form').trigger('submit')
 
     // Assert
-    expect(createActivity).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('activitiesList.form.stressOrder')
+    expect(createActivity).toHaveBeenCalledWith(
+      expect.objectContaining({ min_stress_level: 1, max_stress_level: 5 }),
+    )
+  })
+
+  it('should save the stress range chosen in the picker', async () => {
+    // Arrange
+    mockRoute()
+    const createActivity = vi.fn().mockResolvedValue(undefined)
+    vi.mocked(useActivities).mockReturnValue(makeUseActivitiesMock({ createActivity }))
+    vi.mocked(useRouter).mockReturnValue({ push: vi.fn(), replace: vi.fn() } as unknown as ReturnType<typeof useRouter>)
+    const wrapper = await mountPage()
+    const picker = wrapper.findComponent(StressRangePicker)
+
+    // Act
+    picker.vm.$emit('update:min', 2)
+    picker.vm.$emit('update:max', 4)
+    await wrapper.vm.$nextTick()
+    await wrapper.find('form').trigger('submit')
+
+    // Assert
+    expect(createActivity).toHaveBeenCalledWith(
+      expect.objectContaining({ min_stress_level: 2, max_stress_level: 4 }),
+    )
+  })
+
+  it('should hide the optional sections until tapped, but open them when editing filled-in values', async () => {
+    // Arrange
+    mockRoute({ id: '2' })
+    vi.mocked(useActivities).mockReturnValue(
+      makeUseActivitiesMock({ activities: ref([existingActivity]) }),
+    )
+    vi.mocked(useRouter).mockReturnValue({ push: vi.fn(), replace: vi.fn() } as unknown as ReturnType<typeof useRouter>)
+
+    // Act
+    const wrapper = await mountPage()
+    const sections = wrapper.findAllComponents(DisclosureSection)
+
+    // Assert: description, duration (20), stress (2–4) and categories (Hands) all have content
+    expect(sections.map((section) => section.props('defaultOpen'))).toEqual([true, true, true, true])
   })
 
   it('should tell the user they are offline when saving fails without a connection', async () => {
@@ -170,9 +202,48 @@ describe('ActivityFormPage', () => {
     const wrapper = await mountPage()
 
     // Act
-    await wrapper.find('button[type="button"]').trigger('click')
+    wrapper
+      .findAllComponents(IconButton)
+      .find((button) => button.attributes('data-test') === 'cancel')!
+      .vm.$emit('click')
 
     // Assert
     expect(push).toHaveBeenCalledWith('/activities')
+  })
+
+  it('should save through the icon-only save button', async () => {
+    // Arrange
+    mockRoute()
+    const createActivity = vi.fn().mockResolvedValue(undefined)
+    vi.mocked(useActivities).mockReturnValue(makeUseActivitiesMock({ createActivity }))
+    vi.mocked(useRouter).mockReturnValue({ push: vi.fn(), replace: vi.fn() } as unknown as ReturnType<typeof useRouter>)
+    const wrapper = await mountPage()
+
+    // Act
+    wrapper
+      .findAllComponents(IconButton)
+      .find((button) => button.attributes('data-test') === 'save')!
+      .vm.$emit('click')
+    await flushPromises()
+
+    // Assert
+    expect(createActivity).toHaveBeenCalledOnce()
+  })
+
+  it('should name every category toggle by aria-label instead of text', async () => {
+    // Arrange
+    mockRoute()
+    vi.mocked(useActivities).mockReturnValue(makeUseActivitiesMock())
+    vi.mocked(useRouter).mockReturnValue({ push: vi.fn(), replace: vi.fn() } as unknown as ReturnType<typeof useRouter>)
+
+    // Act
+    const wrapper = await mountPage()
+    const toggles = wrapper.findAllComponents(ToggleButton)
+
+    // Assert
+    expect(toggles).toHaveLength(3)
+    for (const toggle of toggles) {
+      expect(toggle.attributes('aria-label')).toMatch(/^categories\./)
+    }
   })
 })

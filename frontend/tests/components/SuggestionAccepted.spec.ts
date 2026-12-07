@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import { computed, ref } from 'vue'
 import SuggestionAccepted from '../../src/components/SuggestionAccepted.vue'
+import IconButton from '../../src/components/IconButton.vue'
 import { usePostActivityFeedback } from '../../src/composables/usePostActivityFeedback'
 
 vi.mock('../../src/composables/usePostActivityFeedback')
@@ -19,6 +20,10 @@ function mockFeedback(overrides: Partial<ReturnType<typeof usePostActivityFeedba
   } as ReturnType<typeof usePostActivityFeedback>
   vi.mocked(usePostActivityFeedback).mockReturnValue(mocked)
   return mocked
+}
+
+function button(wrapper: ReturnType<typeof shallowMount>, name: string) {
+  return wrapper.findAllComponents(IconButton).find((b) => b.attributes('data-test') === name)!
 }
 
 describe('SuggestionAccepted', () => {
@@ -39,7 +44,7 @@ describe('SuggestionAccepted', () => {
     const wrapper = shallowMount(SuggestionAccepted)
 
     // Act
-    await wrapper.find('button').trigger('click')
+    button(wrapper, 'back').vm.$emit('click')
 
     // Assert
     expect(wrapper.emitted('back')).toHaveLength(1)
@@ -51,7 +56,7 @@ describe('SuggestionAccepted', () => {
     const wrapper = shallowMount(SuggestionAccepted)
 
     // Act
-    await wrapper.find('[data-test="done"]').trigger('click')
+    button(wrapper, 'done').vm.$emit('click')
 
     // Assert
     expect(feedback.openForLastAccepted).toHaveBeenCalledOnce()

@@ -155,6 +155,84 @@ button {
   --uw-page-bg:      #f6f3e9;
 }
 
+/* Stil · licht / donker — low-stimulation greys: one flat ground, no colour
+   accent (the primary button is the text colour), one typeface, no shadow. */
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  --uw-glow:         none;
+  --uw-font-serif:   var(--uw-font-sans);
+  --uw-popover-shadow: none;
+  --uw-popover-border: 1px solid var(--uw-border-soft);
+}
+
+/* :root[…] outranks the plain :root blocks further down (type, sign colours). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --uw-bg:           #f6f6f5;
+
+  --uw-ink:          #1c1c1c;
+  --uw-ink-soft:     #474747;
+  --uw-ink-mute:     #6b6b6b;
+
+  --uw-chip-bg:      #eaeae8;
+  --uw-border:       #8c8c8a;
+  --uw-border-soft:  #d6d6d4;
+
+  --uw-primary:      #1c1c1c;
+  --uw-primary-soft: rgba(28,28,28,0.9);
+  --uw-primary-fg:   #ffffff;
+  --uw-accent-soft:  #eaeae8;
+
+  --uw-nav-border:   #d6d6d4;
+  --uw-nav-active:   #1c1c1c;
+  --uw-nav-dot:      #1c1c1c;
+  --uw-nav-idle:     #6b6b6b;
+  --uw-menu-bg:      #eaeae8;
+  --uw-card:         #ffffff;
+
+  --uw-page-bg:      #f6f6f5;
+  --uw-danger:       #b4412a;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --uw-bg:           #151515;
+
+  --uw-ink:          #ececec;
+  --uw-ink-soft:     #bebebe;
+  --uw-ink-mute:     #9c9c9c;
+
+  --uw-chip-bg:      #2a2a2a;
+  --uw-border:       #6a6a6a;
+  --uw-border-soft:  #363636;
+
+  --uw-primary:      #ececec;
+  --uw-primary-soft: rgba(236,236,236,0.9);
+  --uw-primary-fg:   #151515;
+  --uw-accent-soft:  #2a2a2a;
+
+  --uw-nav-border:   #363636;
+  --uw-nav-active:   #ececec;
+  --uw-nav-dot:      #ececec;
+  --uw-nav-idle:     #9c9c9c;
+  --uw-menu-bg:      #2a2a2a;
+  --uw-card:         #1e1e1e;
+
+  --uw-page-bg:      #151515;
+  --uw-danger:       #e8836d;
+  --uw-sign-better:  #86b98d;
+  --uw-sign-worse:   #e29b5f;
+}
+
+/* No motion, as if reduced motion is always on. The swipe card and spinner are
+   excluded: the card's exit waits on `transitionend`, and the spinner is the
+   loading indicator. */
+[data-theme="light"] *:not(.uw-swipe-card):not(.spinner),
+[data-theme="dark"] *:not(.uw-swipe-card):not(.spinner) {
+  transition: none !important;
+  animation: none !important;
+}
+
 /* Type */
 :root {
   --uw-font-serif: "Newsreader", ui-serif, Georgia, serif;
@@ -219,9 +297,9 @@ button {
   justify-content: space-between;
   align-items: center;
   padding: 18px 22px 0;
-  /* Reserve the fixed home/hamburger zone (40px buttons at top:18px → 58px)
+  /* Reserve the fixed home/hamburger zone (44px buttons at top:18px → 62px)
      so page content clears them even when the header is empty (no wordmark). */
-  min-height: 58px;
+  min-height: 62px;
 }
 
 .uw-wordmark {
@@ -232,9 +310,9 @@ button {
 }
 
 .uw-menu-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
   border: 0;
   padding: 0;
   background: var(--uw-menu-bg);
@@ -246,13 +324,13 @@ button {
 }
 
 /* Persistent return-to-hub control (report 009). Same circular family as the
-   accept badge (.uw-badge) — theme-primary, 40px — but a real button. Kept
+   accept badge (.uw-badge) — theme-primary — but a real button. Kept
    deliberately static: no transition/animation/glow (the depleted user needs a
    fixed, unmistakable anchor, not motion). */
 .uw-home-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
   border: 0;
   padding: 0;
   background: var(--uw-primary);
@@ -279,21 +357,28 @@ button {
 
 .uw-corner-home   { top: 18px; left: 22px; z-index: 20; }
 .uw-corner-menu   { top: 18px; right: 22px; z-index: 20; }
-.uw-corner-filter { top: 18px; right: 70px; z-index: 20; }
-.uw-corner-menu-hint { top: 62px; right: 16px; z-index: 30; }
+.uw-corner-filter { top: 18px; right: 74px; z-index: 20; }
+.uw-corner-menu-hint { top: 66px; right: 16px; z-index: 30; }
 
 @media (min-width: 768px) {
   /* Half of `.uw-frame`'s max-width (28rem) — the frame's left/right edge
      once it centers instead of filling the viewport. */
   .uw-corner-home   { left: calc(50% - 14rem + 22px); }
   .uw-corner-menu   { right: calc(50% - 14rem + 22px); }
-  .uw-corner-filter { right: calc(50% - 14rem + 70px); }
+  .uw-corner-filter { right: calc(50% - 14rem + 74px); }
   .uw-corner-menu-hint { right: calc(50% - 14rem + 16px); }
 
   /* The glow blob is tuned for the frame filling a phone-width viewport;
      on a wide screen it just floats oddly in the middle, disconnected from
      the centered content column. */
   .uw-screen__glow { display: none; }
+}
+
+/* Menus, filter sheet and hint: floating surfaces. Flat themes swap the
+   shadow for a hairline. */
+.uw-popover {
+  box-shadow: var(--uw-popover-shadow, 0 10px 30px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06));
+  border: var(--uw-popover-border, 0);
 }
 
 /* Prompt + title + body + chips */
@@ -315,6 +400,12 @@ button {
   padding: 22px 26px 0;
   text-wrap: pretty;
 }
+
+[data-theme="light"] .uw-title,
+[data-theme="dark"] .uw-title { font-weight: 600; }
+
+[data-theme="light"] .uw-wordmark,
+[data-theme="dark"] .uw-wordmark { font-weight: 500; }
 
 .uw-body {
   font-size: 15px;
@@ -479,6 +570,30 @@ button {
 }
 .uw-text-button:hover { color: var(--uw-ink); }
 .uw-text-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Round icon-only button: 44px tap target (WCAG 2.5.5 / ND-friendly), static
+   like the other anchors (no transition). The accessible name comes from the
+   required label prop on IconButton. */
+.uw-icon-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.uw-icon-button--soft { background: var(--uw-chip-bg); color: var(--uw-ink); }
+.uw-icon-button--primary { background: var(--uw-primary); color: var(--uw-primary-fg); }
+.uw-icon-button--ghost { background: transparent; color: var(--uw-ink); }
+.uw-icon-button--soft:hover,
+.uw-icon-button--ghost:hover {
+  background: color-mix(in srgb, var(--uw-ink) 18%, transparent);
+}
+.uw-icon-button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Muted sign colours for the post-activity answers (beter / slechter), shared by
    the question and the stats page. Dark enough for 3:1 on the light card

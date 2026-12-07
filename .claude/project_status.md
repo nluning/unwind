@@ -104,3 +104,8 @@ Unwind is an activity suggestion app for neurodivergent brains that struggle to 
 - Chunks 1-7 done: idempotent `POST /usage-events` (client UUID, `created_at` clamped to 7 days), IndexedDB layer, offline-aware api client + `useOnline`, activity snapshot (stale-while-revalidate), outbox + flush, offline auth boot, PWA shell (`vite-plugin-pwa`, prompt-based update toast, offline pill, nginx `no-cache` for `sw.js`/`manifest.json`).
 - Chunk 8 (docs): ADR-007 amended, Stage 4 marked superseded, plan 23 caveat resolved, `docs/ops/offline-pwa.md` written. Still open: real iOS/Android device pass (checklist in that doc).
 - Known gap, left on purpose: no outbox retry timer; Firefox DevTools "Offline" does not fire `online`, so test flush via tab switch.
+
+**Pictograms (plan 30, issue #127, branch `feat/pictograms`) — 2026-12-07:**
+- Chunks 1-6 done, frontend only: 24px icon components (`components/icons/`, incl. `menu/` and `StressWaveIcon`), shared `IconButton` (required `label` → aria-label, 44px), core loop/lists, navigation, stress picker, menu + category icons, header buttons raised to 44px.
+- Kept as text on purpose: login, create account, log out, memory consent, welcome dismiss, delete account, activity form cancel/save, filter "klaar". `WorksIcon`/`DoesntWorkIcon` mark the Werkt goed / Werkt minder lists on the insights page; `ShowIcon` is intentionally unused until the activity list page is updated.
+- Open: walk-through in calm/warm/playful at 200% zoom + keyboard/screen-reader pass (checklist in the plan); `CounterbalancePage` is not in the app, so its category icons are unverified.

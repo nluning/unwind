@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
+import { mount, shallowMount } from '@vue/test-utils'
 import SuggestFilters from '../../src/components/SuggestFilters.vue'
 
 describe('SuggestFilters', () => {
@@ -29,5 +29,47 @@ describe('SuggestFilters', () => {
     expect(document.activeElement).toBe(wrapper.get('[aria-expanded]').element)
 
     wrapper.unmount()
+  })
+
+  it('should show only an icon in every category button, named by aria-label', async () => {
+    // Arrange
+    const wrapper = mount(SuggestFilters)
+    await wrapper.get('[aria-expanded]').trigger('click')
+
+    // Act
+    const buttons = wrapper
+      .findAll('[aria-pressed]')
+      .filter((button) => button.attributes('aria-label')?.startsWith('categories.'))
+
+    // Assert
+    expect(buttons).toHaveLength(3)
+    for (const button of buttons) {
+      expect(button.find('svg').exists()).toBe(true)
+      expect(button.text()).toBe('')
+    }
+  })
+
+  it('should not render the heading or end captions', async () => {
+    // Arrange
+    const wrapper = mount(SuggestFilters)
+    await wrapper.get('[aria-expanded]').trigger('click')
+
+    // Assert
+    expect(wrapper.text()).not.toContain('filter.title')
+    expect(wrapper.text()).toContain('filter.categories')
+    expect(wrapper.text()).not.toContain('stress.low')
+    expect(wrapper.text()).not.toContain('stress.high')
+  })
+
+  it('should close the panel with an icon-only done button', async () => {
+    // Arrange
+    const wrapper = mount(SuggestFilters)
+    await wrapper.get('[aria-expanded]').trigger('click')
+
+    // Act
+    await wrapper.get('[aria-label="filter.done"]').trigger('click')
+
+    // Assert
+    expect(wrapper.get('[aria-expanded]').attributes('aria-expanded')).toBe('false')
   })
 })

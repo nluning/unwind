@@ -2,6 +2,9 @@ import { describe, it, expect, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import { ref } from 'vue'
 import SuggestFromListPage from '../../src/pages/SuggestFromListPage.vue'
+import IconButton from '../../src/components/IconButton.vue'
+import SuggestionAccepted from '../../src/components/SuggestionAccepted.vue'
+import { api } from '../../src/api/client'
 import SuggestionList from '../../src/components/SuggestionList.vue'
 import StateLoading from '../../src/components/StateLoading.vue'
 import StateError from '../../src/components/StateError.vue'
@@ -45,7 +48,10 @@ describe('SuggestFromListPage', () => {
     const wrapper = mountPage()
 
     // Act
-    await wrapper.find('[data-test="generate"]').trigger('click')
+    wrapper
+      .findAllComponents(IconButton)
+      .find((button) => button.attributes('data-test') === 'generate')!
+      .vm.$emit('click')
 
     // Assert
     expect(list.generate).toHaveBeenCalledOnce()
@@ -93,9 +99,39 @@ describe('SuggestFromListPage', () => {
     expect(wrapper.findComponent(SuggestionList).props('suggestions')).toEqual(suggestions)
 
     // Act
-    await wrapper.find('[data-test="regenerate"]').trigger('click')
+    wrapper
+      .findAllComponents(IconButton)
+      .find((button) => button.attributes('data-test') === 'regenerate')!
+      .vm.$emit('click')
 
     // Assert
     expect(list.generate).toHaveBeenCalledOnce()
+  })
+
+  it('should save-and-accept: log the accept and show the tot zo confirmation, then return to the list', async () => {
+    // Arrange
+    mockList({ suggestions: ref(suggestions) })
+    vi.mocked(api).mockResolvedValueOnce({ id: 'event-1' })
+    const wrapper = mountPage()
+    const created = { id: 'a1', title: 'Even wandelen', source: 'ai' } as unknown as Activity
+
+    // Act
+    wrapper.findComponent(SuggestionList).vm.$emit('accept', created)
+    await wrapper.vm.$nextTick()
+
+    // Assert
+    expect(vi.mocked(api)).toHaveBeenCalledWith('/usage-events', {
+      method: 'POST',
+      body: JSON.stringify({ activity_id: 'a1', action: 'accepted', mode: 'mode1' }),
+    })
+    expect(wrapper.findComponent(SuggestionAccepted).exists()).toBe(true)
+
+    // Act: back from the confirmation
+    wrapper.findComponent(SuggestionAccepted).vm.$emit('back')
+    await wrapper.vm.$nextTick()
+
+    // Assert: the list is still there, the confirmation is gone
+    expect(wrapper.findComponent(SuggestionAccepted).exists()).toBe(false)
+    expect(wrapper.findComponent(SuggestionList).exists()).toBe(true)
   })
 })

@@ -16,48 +16,42 @@
         {{ suggestion.description }}
       </p>
 
-      <div class="uw-chips !px-0 !pt-1">
-        <span class="uw-chip">
-          {{ $t('activity.duration', { minutes: suggestion.duration_minutes }) }}
-        </span>
-        <span class="uw-chip">
-          {{ $t(`categories.${suggestion.category}`, suggestion.category) }}
-        </span>
-      </div>
+      <ActivityChips
+        :duration="suggestion.duration_minutes"
+        :category="suggestion.category"
+        flush
+      />
 
-      <div class="flex justify-between items-center mt-1 min-h-[40px]">
-        <span>
-          <button
-            v-if="saved.has(index) && !done.has(index)"
-            class="uw-actions__primary text-sm"
-            @click="handleAccept(index)"
-          >
-            <span class="uw-badge" aria-hidden="true">
-              <CheckIcon />
-            </span>
-            {{ $t('activity.accept') }}
-          </button>
-          <span
-            v-else-if="done.has(index)"
-            class="text-sm text-uw-primary"
-          >
-            {{ $t('suggest.accepted') }}
-          </span>
-        </span>
-
-        <button
-          v-if="!saved.has(index)"
-          class="uw-text-button text-sm"
+      <!-- Two ways to take a suggestion: do it now (saves it AND accepts it) or
+           only save it. Both save first, so the activity always ends up in the list. -->
+      <div class="flex justify-between items-center mt-1 min-h-[44px]">
+        <IconButton
+          v-if="!done.has(index)"
+          variant="primary"
+          :label="$t('suggestFromList.doNow')"
           :disabled="saving === index"
+          data-test="do-now"
+          @click="handleDoNow(index, suggestion)"
+        >
+          <DoNowIcon />
+        </IconButton>
+        <span v-else />
+
+        <IconButton
+          v-if="!saved.has(index)"
+          :label="$t('suggestFromList.add')"
+          :disabled="saving === index"
+          data-test="save"
           @click="handleSave(index, suggestion)"
         >
-          {{ saving === index ? '…' : $t('suggestFromList.add') }}
-        </button>
+          <PlusIcon />
+        </IconButton>
         <span
           v-else
-          class="text-sm text-uw-primary"
+          class="inline-flex items-center justify-center w-11 h-11 text-uw-primary"
         >
-          {{ $t('suggestFromList.added') }}
+          <CheckIcon aria-hidden="true" />
+          <span class="sr-only">{{ $t('suggestFromList.added') }}</span>
         </span>
       </div>
     </li>
@@ -66,10 +60,13 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { api } from '../api/client.js'
 import type { Activity } from '../types/activity.js'
 import type { AiActivity } from '../utils/parseActivity.js'
+import ActivityChips from './ActivityChips.vue'
 import CheckIcon from './icons/CheckIcon.vue'
+import DoNowIcon from './icons/DoNowIcon.vue'
+import PlusIcon from './icons/PlusIcon.vue'
+import IconButton from './IconButton.vue'
 
 const props = defineProps<{
   suggestions: AiActivity[]
@@ -78,34 +75,41 @@ const props = defineProps<{
   save: (activity: AiActivity) => Promise<Activity>
 }>()
 
+// The user chose "nu doen": the suggestion is saved and the page moves on to the
+// "tot zo" confirmation. The page logs the accept; this only reports it.
+const emit = defineEmits<{ accept: [activity: Activity] }>()
+
 // index → the activity row created when it was added (we need its id for "Doen").
 const saved = ref<Map<number, Activity>>(new Map())
 const saving = ref<number | null>(null)
 const done = ref<Set<number>>(new Set())
 
-async function handleSave(index: number, activity: AiActivity) {
+// Saves once; asking again for an index that is already saved returns its row.
+// Null when saving failed — the buttons stay so the user can retry.
+async function ensureSaved(index: number, activity: AiActivity): Promise<Activity | null> {
+  const existing = saved.value.get(index)
+  if (existing) return existing
+
   saving.value = index
   try {
     const created = await props.save(activity)
     saved.value = new Map([...saved.value, [index, created]])
+    return created
   } catch {
-    // Leave the button so the user can retry.
+    return null
   } finally {
     saving.value = null
   }
 }
 
-function handleAccept(index: number) {
-  const activity = saved.value.get(index)
-  if (!activity) return
+async function handleSave(index: number, activity: AiActivity) {
+  await ensureSaved(index, activity)
+}
+
+async function handleDoNow(index: number, activity: AiActivity) {
+  const created = await ensureSaved(index, activity)
+  if (!created) return
   done.value = new Set([...done.value, index])
-  // Best-effort signal for the suggestion-weighting / AI context. Mirrors the
-  // usage event the suggest page logs on accept. `mode` is a legacy-required
-  // field on usage_events (the old multi-mode concept); the value is no longer
-  // meaningful, so we send the hub's 'mode1'.
-  api('/usage-events', {
-    method: 'POST',
-    body: JSON.stringify({ activity_id: activity.id, action: 'accepted', mode: 'mode1' }),
-  }).catch(() => {})
+  emit('accept', created)
 }
 </script>
