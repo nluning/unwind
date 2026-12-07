@@ -219,9 +219,9 @@ button {
   justify-content: space-between;
   align-items: center;
   padding: 18px 22px 0;
-  /* Reserve the fixed home/hamburger zone (40px buttons at top:18px → 58px)
+  /* Reserve the fixed home/hamburger zone (44px buttons at top:18px → 62px)
      so page content clears them even when the header is empty (no wordmark). */
-  min-height: 58px;
+  min-height: 62px;
 }
 
 .uw-wordmark {
@@ -232,9 +232,9 @@ button {
 }
 
 .uw-menu-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
   border: 0;
   padding: 0;
   background: var(--uw-menu-bg);
@@ -246,13 +246,13 @@ button {
 }
 
 /* Persistent return-to-hub control (report 009). Same circular family as the
-   accept badge (.uw-badge) — theme-primary, 40px — but a real button. Kept
+   accept badge (.uw-badge) — theme-primary — but a real button. Kept
    deliberately static: no transition/animation/glow (the depleted user needs a
    fixed, unmistakable anchor, not motion). */
 .uw-home-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
   border: 0;
   padding: 0;
   background: var(--uw-primary);
@@ -279,15 +279,15 @@ button {
 
 .uw-corner-home   { top: 18px; left: 22px; z-index: 20; }
 .uw-corner-menu   { top: 18px; right: 22px; z-index: 20; }
-.uw-corner-filter { top: 18px; right: 70px; z-index: 20; }
-.uw-corner-menu-hint { top: 62px; right: 16px; z-index: 30; }
+.uw-corner-filter { top: 18px; right: 74px; z-index: 20; }
+.uw-corner-menu-hint { top: 66px; right: 16px; z-index: 30; }
 
 @media (min-width: 768px) {
   /* Half of `.uw-frame`'s max-width (28rem) — the frame's left/right edge
      once it centers instead of filling the viewport. */
   .uw-corner-home   { left: calc(50% - 14rem + 22px); }
   .uw-corner-menu   { right: calc(50% - 14rem + 22px); }
-  .uw-corner-filter { right: calc(50% - 14rem + 70px); }
+  .uw-corner-filter { right: calc(50% - 14rem + 74px); }
   .uw-corner-menu-hint { right: calc(50% - 14rem + 16px); }
 
   /* The glow blob is tuned for the frame filling a phone-width viewport;
@@ -479,6 +479,30 @@ button {
 }
 .uw-text-button:hover { color: var(--uw-ink); }
 .uw-text-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Round icon-only button: 44px tap target (WCAG 2.5.5 / ND-friendly), static
+   like the other anchors (no transition). The accessible name comes from the
+   required label prop on IconButton. */
+.uw-icon-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.uw-icon-button--soft { background: var(--uw-chip-bg); color: var(--uw-ink); }
+.uw-icon-button--primary { background: var(--uw-primary); color: var(--uw-primary-fg); }
+.uw-icon-button--ghost { background: transparent; color: var(--uw-ink); }
+.uw-icon-button--soft:hover,
+.uw-icon-button--ghost:hover {
+  background: color-mix(in srgb, var(--uw-ink) 18%, transparent);
+}
+.uw-icon-button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Muted sign colours for the post-activity answers (beter / slechter), shared by
    the question and the stats page. Dark enough for 3:1 on the light card

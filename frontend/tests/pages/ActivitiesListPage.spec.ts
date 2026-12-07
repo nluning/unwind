@@ -5,6 +5,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import ActivitiesListPage from '../../src/pages/ActivitiesListPage.vue'
 import ConfirmDeleteButton from '../../src/components/ConfirmDeleteButton.vue'
+import IconButton from '../../src/components/IconButton.vue'
 import { useActivities } from '../../src/composables/useActivities'
 import { makeUseActivitiesMock } from '../../src/composables/__mocks__/useActivities'
 import type { Activity } from '../../src/types/activity'
@@ -93,8 +94,10 @@ describe('ActivitiesListPage', () => {
     const wrapper = mountPage()
 
     // Act
-    const buttons = wrapper.findAll('button')
-    await buttons[buttons.length - 1]!.trigger('click')
+    const editButton = wrapper
+      .findAllComponents(IconButton)
+      .find((button) => button.props('label') === 'activitiesList.editButton')
+    editButton!.vm.$emit('click')
 
     // Assert
     expect(push).toHaveBeenCalledWith('/activities/2/edit')

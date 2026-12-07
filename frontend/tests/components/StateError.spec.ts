@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import StateError from '../../src/components/StateError.vue'
-import TextButton from '../../src/components/TextButton.vue'
+import IconButton from '../../src/components/IconButton.vue'
 
 // $t is stubbed to a passthrough in tests/setup.ts, so the default copy renders
 // as its i18n key.
@@ -24,28 +24,12 @@ describe('StateError', () => {
     expect(wrapper.text()).toContain('Er ging iets mis')
   })
 
-  it('should show the default retry label', () => {
-    // Arrange & Act — what all callers render: they pass no action slot, so the
-    // button falls back to its default label. renderStubDefaultSlot lets the
-    // stubbed TextButton render that fallback.
-    const wrapper = shallowMount(StateError, {
-      global: { renderStubDefaultSlot: true },
-    })
+  it('should label the retry icon button for screen readers', () => {
+    // Arrange & Act
+    const wrapper = shallowMount(StateError)
 
     // Assert
-    expect(wrapper.text()).toContain('suggest.retry')
-  })
-
-  it('should render a custom retry label via the action slot', () => {
-    // Arrange & Act — the action slot lands inside the stubbed TextButton, so
-    // renderStubDefaultSlot is needed for the stub to render that content.
-    const wrapper = shallowMount(StateError, {
-      slots: { action: 'Probeer opnieuw' },
-      global: { renderStubDefaultSlot: true },
-    })
-
-    // Assert
-    expect(wrapper.text()).toContain('Probeer opnieuw')
+    expect(wrapper.findComponent(IconButton).props('label')).toBe('suggest.retry')
   })
 
   it('should let the parent handle the retry action', async () => {
@@ -53,7 +37,7 @@ describe('StateError', () => {
     const wrapper = shallowMount(StateError)
 
     // Act
-    await wrapper.findComponent(TextButton).trigger('click')
+    wrapper.findComponent(IconButton).vm.$emit('click')
 
     // Assert
     expect(wrapper.emitted('retry')).toHaveLength(1)

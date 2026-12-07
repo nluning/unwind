@@ -58,10 +58,11 @@
           <button
             v-if="canFinish"
             type="button"
-            class="uw-text-button"
+            class="uw-text-button inline-flex items-center gap-2"
             data-test="done"
             @click="openForLastAccepted"
           >
+            <DoneIcon :size="20" />
             {{ $t('suggest.done') }}
           </button>
         </div>
@@ -103,14 +104,15 @@
                 <span aria-hidden="true">·</span>
                 <span>{{ $t(`categories.${parsed.activity.category}`, parsed.activity.category) }}</span>
               </div>
-              <button
+              <IconButton
                 v-if="!savedIndices.has(index)"
-                class="self-start mt-1 text-xs font-medium text-uw-primary cursor-pointer bg-transparent border-0 p-0 hover:opacity-80 disabled:opacity-40"
+                class="self-start mt-1"
+                :label="$t('chat.save')"
                 :disabled="saving === index"
                 @click="handleSave(index, parsed.activity)"
               >
-                {{ saving === index ? '...' : $t('chat.save') }}
-              </button>
+                <SaveIcon />
+              </IconButton>
               <p v-else class="text-xs text-uw-primary mt-1">
                 {{ $t('chat.saved') }}
               </p>
@@ -180,6 +182,9 @@ import PageShell from '../components/PageShell.vue'
 import PageHeader from '../components/PageHeader.vue'
 import ForwardIcon from '../components/icons/ForwardIcon.vue'
 import CheckIcon from '../components/icons/CheckIcon.vue'
+import DoneIcon from '../components/icons/DoneIcon.vue'
+import SaveIcon from '../components/icons/SaveIcon.vue'
+import IconButton from '../components/IconButton.vue'
 
 const router = useRouter()
 const { messages, isStreaming, error, sendMessage } = useChat()

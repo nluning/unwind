@@ -22,8 +22,7 @@
       }"
     >
       <div class="py-2 px-4">
-        <p class="text-xs text-uw-ink-mute mb-2">{{ $t('menu.theme') }}</p>
-        <div class="flex items-center gap-2">
+        <div role="group" :aria-label="$t('menu.theme')" class="flex items-center gap-2">
           <button
             v-for="preset in themes"
             :key="preset.id"
@@ -46,20 +45,41 @@
             class="h-px bg-uw-border-soft my-2 mx-3"
           />
           <section class="px-3 py-1 flex flex-col gap-1">
-            <p v-if="group.heading" class="text-xs text-uw-ink-mute px-3 pt-1 pb-1">
-              {{ $t(group.heading) }}
-            </p>
-            <router-link
-              v-for="link in group.links"
-              :key="link.label"
-              :to="link.to"
-              class="block w-full py-2 rounded-lg text-sm text-uw-ink-soft no-underline transition-colors hover:text-uw-ink"
-              :class="group.heading ? 'pl-6 pr-3' : 'px-3'"
-              active-class="!text-uw-ink !font-medium"
-              @click="open = false"
+            <!-- A heading is a disclosure button: it shows or hides its links. -->
+            <button
+              v-if="group.heading"
+              type="button"
+              class="flex items-center gap-3 w-full px-3 py-2 rounded-lg text-sm text-uw-ink-soft bg-transparent border-0 cursor-pointer text-left transition-colors hover:text-uw-ink"
+              :aria-expanded="aiOpen"
+              @click="aiOpen = !aiOpen"
             >
-              {{ $t(link.label) }}
-            </router-link>
+              <component
+                :is="group.headingIcon"
+                v-if="group.headingIcon"
+                :size="18"
+                aria-hidden="true"
+              />
+              <span class="flex-1">{{ $t(group.heading) }}</span>
+              <component
+                :is="aiOpen ? ChevronUpIcon : ChevronDownIcon"
+                :size="16"
+                aria-hidden="true"
+              />
+            </button>
+            <template v-if="!group.heading || aiOpen">
+              <router-link
+                v-for="link in group.links"
+                :key="link.label"
+                :to="link.to"
+                class="flex items-center gap-3 w-full py-2 rounded-lg text-sm text-uw-ink-soft no-underline transition-colors hover:text-uw-ink"
+                :class="group.heading ? 'pl-6 pr-3' : 'px-3'"
+                active-class="!text-uw-ink !font-medium"
+                @click="open = false"
+              >
+                <component :is="link.icon" :size="18" aria-hidden="true" />
+                {{ $t(link.label) }}
+              </router-link>
+            </template>
           </section>
         </template>
       </nav>
@@ -68,16 +88,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, onMounted, onBeforeUnmount, type Component } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { useTheme, type ColorScheme } from '../composables/useTheme.js'
 import { useWelcome } from '../composables/useWelcome.js'
 import MenuLinesIcon from './icons/MenuLinesIcon.vue'
+import PlusIcon from './icons/PlusIcon.vue'
+import MyListIcon from './icons/menu/MyListIcon.vue'
+import HereAndNowIcon from './icons/menu/HereAndNowIcon.vue'
+import AiSuggestionsIcon from './icons/menu/AiSuggestionsIcon.vue'
+import GenerateIcon from './icons/GenerateIcon.vue'
+import ChevronUpIcon from './icons/ChevronUpIcon.vue'
+import ChevronDownIcon from './icons/ChevronDownIcon.vue'
+import InsightsIcon from './icons/menu/InsightsIcon.vue'
+import AccountIcon from './icons/menu/AccountIcon.vue'
 
 const { colorScheme, setColorScheme } = useTheme()
 const { dismissMenuHint } = useWelcome()
 
 const open = ref(false)
+// The "Suggesties door AI" group starts collapsed.
+const aiOpen = ref(false)
 const menuRef = ref<HTMLElement | null>(null)
 const menuBtnRef = ref<HTMLElement | null>(null)
 
@@ -117,24 +148,30 @@ const themes: { id: ColorScheme; swatch: string }[] = [
   { id: 'playful', swatch: '#3d7a4a' },
 ]
 
-const menuGroups: { heading?: string; links: { to: RouteLocationRaw; label: string }[] }[] = [
+// The icon is decoration next to a visible label, so it is aria-hidden.
+const menuGroups: {
+  heading?: string
+  headingIcon?: Component
+  links: { to: RouteLocationRaw; label: string; icon: Component }[]
+}[] = [
   {
     links: [
-      { to: '/activities',     label: 'jouwActiviteiten.viewList' },
-      { to: '/activities/new', label: 'jouwActiviteiten.selfAdd' },
+      { to: '/activities',     label: 'jouwActiviteiten.viewList', icon: MyListIcon },
+      { to: '/activities/new', label: 'jouwActiviteiten.selfAdd',  icon: PlusIcon },
     ],
   },
   {
     heading: 'menu.aiSuggestions',
+    headingIcon: AiSuggestionsIcon,
     links: [
-      { to: '/quick-suggest',     label: 'jouwActiviteiten.quickSuggest' },
-      { to: '/suggest-from-list', label: 'jouwActiviteiten.fromList' },
+      { to: '/quick-suggest',     label: 'jouwActiviteiten.quickSuggest', icon: HereAndNowIcon },
+      { to: '/suggest-from-list', label: 'jouwActiviteiten.fromList',     icon: GenerateIcon },
     ],
   },
   {
     links: [
-      { to: '/stats',   label: 'menu.stats' },
-      { to: '/account', label: 'menu.account' },
+      { to: '/stats',   label: 'menu.stats',   icon: InsightsIcon },
+      { to: '/account', label: 'menu.account', icon: AccountIcon },
     ],
   },
 ]

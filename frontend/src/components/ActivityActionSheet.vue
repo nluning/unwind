@@ -42,7 +42,9 @@
           :aria-label="$t('suggest.actions.more')"
           @click="openMore"
         >
-          <span class="w-[46px] h-[46px] rounded-full inline-flex items-center justify-center transition group-hover:scale-[1.06] font-serif font-bold text-[20px] text-uw-primary [-webkit-text-stroke:0.3px_var(--uw-primary)]">+3</span>
+          <span class="w-[46px] h-[46px] rounded-full inline-flex items-center justify-center transition group-hover:scale-[1.06] text-uw-primary">
+            <RegenerateIcon :size="26" />
+          </span>
         </button>
 
         <button
@@ -100,6 +102,7 @@ import StateError from './StateError.vue'
 import StateMessage from './StateMessage.vue'
 import TrashIcon from './icons/TrashIcon.vue'
 import ChatBubbleIcon from './icons/ChatBubbleIcon.vue'
+import RegenerateIcon from './icons/RegenerateIcon.vue'
 
 const props = defineProps<{
   activity: Activity

@@ -2,16 +2,21 @@
   <svg
     :width="size"
     :height="size"
-    viewBox="0 0 16 16"
-    fill="currentColor"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    :stroke-width="strokeWidth"
+    stroke-linecap="round"
+    stroke-linejoin="round"
     aria-hidden="true"
   >
-    <rect x="2.5" y="2.25" width="11" height="1.5" rx="0.75" />
-    <rect x="2.5" y="7.25" width="11" height="1.5" rx="0.75" />
-    <rect x="2.5" y="12.25" width="11" height="1.5" rx="0.75" />
+    <path d="M4.5 7.5h15M4.5 12h15M4.5 16.5h15"/>
   </svg>
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{ size?: number | string }>(), { size: 16 })
+withDefaults(
+  defineProps<{ size?: number | string; strokeWidth?: number | string }>(),
+  { size: 16, strokeWidth: 2.25 },
+)
 </script>

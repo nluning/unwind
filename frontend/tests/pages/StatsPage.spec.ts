@@ -5,6 +5,8 @@ import StatsPage from '../../src/pages/StatsPage.vue'
 import StateLoading from '../../src/components/StateLoading.vue'
 import StateMessage from '../../src/components/StateMessage.vue'
 import StateError from '../../src/components/StateError.vue'
+import WorksIcon from '../../src/components/icons/WorksIcon.vue'
+import DoesntWorkIcon from '../../src/components/icons/DoesntWorkIcon.vue'
 import { useStats, type ActivityStats } from '../../src/composables/useStats'
 
 vi.mock('../../src/composables/useStats')
@@ -79,6 +81,21 @@ describe('StatsPage', () => {
     // Assert
     expect(wrapper.find('[data-test="group-best"]').text()).toContain('Ga wandelen')
     expect(wrapper.find('[data-test="group-worst"]').text()).toContain('Scrollen')
+  })
+
+  it('should mark the lists with a thumbs up and a thumbs down', () => {
+    // Arrange
+    mockStats({
+      best: [{ id: 'a1', title: 'Ga wandelen', source: 'user', better: 3, same: 1, worse: 0 }],
+      worst: [{ id: 'a2', title: 'Scrollen', source: 'user', better: 0, same: 0, worse: 2 }],
+    })
+
+    // Act
+    const wrapper = mountPage()
+
+    // Assert
+    expect(wrapper.find('[data-test="group-best"]').findComponent(WorksIcon).exists()).toBe(true)
+    expect(wrapper.find('[data-test="group-worst"]').findComponent(DoesntWorkIcon).exists()).toBe(true)
   })
 
   it('should leave out a list that has nothing in it', () => {

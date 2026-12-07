@@ -8,27 +8,30 @@
     data-test="update-toast"
   >
     <p class="flex-1 text-sm text-uw-ink m-0">{{ $t('pwa.updateAvailable') }}</p>
-    <button
-      type="button"
-      class="uw-text-button"
+    <IconButton
+      :label="$t('pwa.later')"
+      variant="ghost"
       data-test="update-later"
       @click="needRefresh = false"
     >
-      {{ $t('pwa.later') }}
-    </button>
-    <button
-      type="button"
-      class="uw-text-button"
+      <LaterIcon />
+    </IconButton>
+    <IconButton
+      :label="$t('pwa.reload')"
+      variant="primary"
       data-test="update-now"
       @click="updateServiceWorker()"
     >
-      {{ $t('pwa.reload') }}
-    </button>
+      <RetryIcon />
+    </IconButton>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useRegisterSW } from 'virtual:pwa-register/vue'
+import IconButton from './IconButton.vue'
+import LaterIcon from './icons/LaterIcon.vue'
+import RetryIcon from './icons/RetryIcon.vue'
 
 const HOUR_IN_MS = 60 * 60 * 1000
 

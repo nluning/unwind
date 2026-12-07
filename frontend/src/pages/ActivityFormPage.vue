@@ -1,81 +1,81 @@
 <template>
   <PageShell>
     <PageHeader />
-
-    <p class="uw-prompt">{{ $t(headingKey) }}</p>
+    <h1 class="uw-prompt m-0">{{ $t(headingKey) }}</h1>
 
     <StateLoading v-if="!ready" />
 
     <form
       v-else
-      class="flex-1 flex flex-col gap-5 px-6 pb-6"
+      class="flex-1 flex flex-col gap-4 px-6 pt-6 pb-6"
       @submit.prevent="handleSave"
     >
       <TextField
         v-model="form.title"
         :label="$t('activitiesList.form.title')"
+        label-hidden
+        :placeholder="$t('activitiesList.form.title')"
         required
       />
 
-      <TextField
-        v-model="form.description"
+      <DisclosureSection
         :label="$t('activitiesList.form.description')"
-        multiline
-      />
+        :default-open="form.description !== ''"
+      >
+        <TextField
+          v-model="form.description"
+          :label="$t('activitiesList.form.description')"
+          label-hidden
+          multiline
+        />
+      </DisclosureSection>
 
-      <TextField
-        v-model.number="form.suggested_duration"
+      <!-- Starts at 15, so it only opens by itself when editing a different value. -->
+      <DisclosureSection
         :label="$t('activitiesList.form.duration')"
-        type="number"
-        min="1"
-        max="240"
-        inputmode="numeric"
-        required
-      />
+        :default-open="form.suggested_duration !== DEFAULT_DURATION"
+      >
+        <TextField
+          v-model.number="form.suggested_duration"
+          :label="$t('activitiesList.form.duration')"
+          label-hidden
+          type="number"
+          min="1"
+          max="240"
+          inputmode="numeric"
+          required
+        />
+      </DisclosureSection>
 
-      <div class="flex flex-col gap-1.5">
-        <span class="text-xs text-uw-ink-mute">
-          {{ $t('activitiesList.form.stressRange') }}
-        </span>
-        <div class="flex items-center gap-2">
-          <input
-            v-model.number="form.min_stress_level"
-            type="number"
-            min="1"
-            max="5"
-            inputmode="numeric"
-            required
-            class="uw-input w-20"
-          />
-          <span class="text-uw-ink-mute">–</span>
-          <input
-            v-model.number="form.max_stress_level"
-            type="number"
-            min="1"
-            max="5"
-            inputmode="numeric"
-            required
-            class="uw-input w-20"
-          />
-        </div>
-      </div>
+      <DisclosureSection
+        :label="$t('activitiesList.form.stressTitle')"
+        :default-open="form.min_stress_level !== 1 || form.max_stress_level !== 5"
+      >
+        <p class="text-xs text-uw-ink-mute mb-2">{{ $t('activitiesList.form.stressSuitable') }}</p>
+        <StressRangePicker
+          v-model:min="form.min_stress_level"
+          v-model:max="form.max_stress_level"
+        />
+      </DisclosureSection>
 
-      <div class="flex flex-col gap-1.5">
-        <span class="text-xs text-uw-ink-mute">
-          {{ $t('activitiesList.form.categories') }}
-        </span>
+      <DisclosureSection
+        :label="$t('activitiesList.form.categories')"
+        :default-open="form.category_ids.length > 0"
+      >
         <div class="flex flex-wrap gap-2">
+          <!-- Icon only: the name lives in the aria-label. -->
           <ToggleButton
             v-for="(categoryId, categoryName) in CATEGORY_ID_MAP"
             :key="categoryId"
-            size="sm"
+            size="icon"
+            :aria-label="$t(`categories.${categoryName}`)"
             :selected="form.category_ids.includes(categoryId)"
             @click="toggleCategory(categoryId)"
           >
-            {{ $t(`categories.${categoryName}`) }}
+            <component :is="categoryIcons[categoryName]" :size="20" aria-hidden="true" />
           </ToggleButton>
         </div>
-      </div>
+      </DisclosureSection>
 
       <p
         v-if="formError"
@@ -86,21 +86,25 @@
       </p>
 
       <div class="mt-auto flex items-center justify-between gap-4">
-        <button
-          type="button"
-          class="uw-text-button"
+        <IconButton
+          :label="$t('activitiesList.cancelButton')"
+          variant="ghost"
           :disabled="saving"
+          data-test="cancel"
           @click="goToList"
         >
-          {{ $t('activitiesList.cancelButton') }}
-        </button>
-        <button
-          type="submit"
-          class="uw-actions__primary"
+          <CloseIcon :size="22" />
+        </IconButton>
+        <!-- IconButton is type="button"; Enter in a field still submits the form. -->
+        <IconButton
+          :label="$t('activitiesList.saveButton')"
+          variant="primary"
           :disabled="saving"
+          data-test="save"
+          @click="handleSave"
         >
-          {{ saving ? $t('suggest.loading') : $t('activitiesList.saveButton') }}
-        </button>
+          <CheckIcon />
+        </IconButton>
       </div>
     </form>
   </PageShell>
@@ -120,6 +124,12 @@ import PageHeader from '../components/PageHeader.vue'
 import TextField from '../components/TextField.vue'
 import ToggleButton from '../components/ToggleButton.vue'
 import StateLoading from '../components/StateLoading.vue'
+import IconButton from '../components/IconButton.vue'
+import DisclosureSection from '../components/DisclosureSection.vue'
+import StressRangePicker from '../components/StressRangePicker.vue'
+import CloseIcon from '../components/icons/CloseIcon.vue'
+import CheckIcon from '../components/icons/CheckIcon.vue'
+import { categoryIcons } from '../components/categoryIcons.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -144,10 +154,12 @@ const ready = ref(false)
 const saving = ref(false)
 const formError = ref('')
 
+const DEFAULT_DURATION = 15
+
 const emptyForm = (): CreateActivityPayload => ({
   title: '',
   description: '',
-  suggested_duration: 15,
+  suggested_duration: DEFAULT_DURATION,
   min_stress_level: 1,
   max_stress_level: 5,
   category_ids: [],
@@ -196,11 +208,6 @@ function goToList() {
 }
 
 async function handleSave() {
-  if (form.min_stress_level > form.max_stress_level) {
-    formError.value = 'activitiesList.form.stressOrder'
-    return
-  }
-
   saving.value = true
   formError.value = ''
   try {

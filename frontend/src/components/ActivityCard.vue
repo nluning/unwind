@@ -20,25 +20,21 @@
       {{ description }}
     </p>
 
-    <div class="uw-chips">
-      <span class="uw-chip">
-        {{ $t('activity.duration', { minutes: activity.suggested_duration }) }}
-      </span>
-    </div>
+    <ActivityChips :duration="activity.suggested_duration" />
 
     <span
       class="uw-swipe-stamp uw-swipe-stamp--accept"
       aria-hidden="true"
       :style="{ opacity: dragIntent === 'accept' ? dragProgress : 0 }"
     >
-      <CheckIcon :size="28" :stroke-width="3" />
+      <CheckIcon :size="28" :stroke-width="4.5" />
     </span>
     <span
       class="uw-swipe-stamp uw-swipe-stamp--skip"
       aria-hidden="true"
       :style="{ opacity: dragIntent === 'skip' ? dragProgress : 0 }"
     >
-      <CloseIcon :size="28" :stroke-width="3" />
+      <CloseIcon :size="28" :stroke-width="4.5" />
     </span>
 
     <div class="uw-swipe-actions mt-auto">
@@ -48,7 +44,7 @@
         @click="handleSkipClick"
       >
         <span class="uw-swipe-actions__icon" aria-hidden="true">
-          <CloseIcon :size="22" :stroke-width="1.75" />
+          <CloseIcon :size="22" :stroke-width="2.6" />
         </span>
       </button>
 
@@ -58,7 +54,7 @@
         @click="handleAcceptClick"
       >
         <span class="uw-swipe-actions__icon" aria-hidden="true">
-          <CheckIcon :size="22" :stroke-width="1.75" />
+          <CheckIcon :size="22" :stroke-width="2.6" />
         </span>
       </button>
     </div>
@@ -72,6 +68,7 @@ import { useActivityTranslation } from '../composables/useActivityTranslation.js
 import { useCardSwipe } from '../composables/useCardSwipe.js'
 import CheckIcon from './icons/CheckIcon.vue'
 import CloseIcon from './icons/CloseIcon.vue'
+import ActivityChips from './ActivityChips.vue'
 
 const props = defineProps<{
   activity: Activity

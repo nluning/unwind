@@ -12,6 +12,7 @@
         {{ $t('activitiesList.empty') }}
         <template #action>
           <button class="uw-actions__primary" @click="goToCreate">
+            <span class="uw-badge" aria-hidden="true"><PlusIcon :size="18" /></span>
             {{ $t('activitiesList.newButton') }}
           </button>
         </template>
@@ -24,9 +25,9 @@
         </p>
 
         <div class="flex justify-end px-6 mt-2">
-          <button class="uw-text-button" @click="goToCreate">
-            + {{ $t('activitiesList.newButton') }}
-          </button>
+          <IconButton :label="$t('activitiesList.newButton')" @click="goToCreate">
+            <PlusIcon :size="22" />
+          </IconButton>
         </div>
 
         <ul class="flex flex-col gap-3 px-6 pb-6 mt-4">
@@ -67,17 +68,18 @@
               </span>
             </div>
 
-            <div class="flex items-center justify-end gap-4 mt-1">
-              <button
+            <div class="flex items-center justify-end gap-2 mt-1">
+              <IconButton
                 v-if="activity.source !== 'base'"
-                class="uw-text-button text-sm"
+                :label="$t('activitiesList.editButton')"
+                variant="ghost"
                 @click="goToEdit(activity.id)"
               >
-                {{ $t('activitiesList.editButton') }}
-              </button>
+                <EditIcon :size="22" />
+              </IconButton>
 
               <ConfirmDeleteButton
-                class="uw-text-button text-sm"
+                icon
                 :label="$t('activitiesList.deleteButton')"
                 :confirm-label="$t('activitiesList.deleteConfirm')"
                 @confirm="handleDelete(activity.id)"
@@ -101,6 +103,9 @@ import StateMessage from '../components/StateMessage.vue'
 import PageShell from '../components/PageShell.vue'
 import PageHeader from '../components/PageHeader.vue'
 import ConfirmDeleteButton from '../components/ConfirmDeleteButton.vue'
+import IconButton from '../components/IconButton.vue'
+import PlusIcon from '../components/icons/PlusIcon.vue'
+import EditIcon from '../components/icons/EditIcon.vue'
 
 const router = useRouter()
 const { titleFor, descriptionFor } = useActivityTranslation()

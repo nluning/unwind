@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { api, ApiError } from '../api/client.js'
 import { useActivities } from './useActivities.js'
 import { toCreatePayload, type AiActivity } from '../utils/parseActivity.js'
+import type { Activity } from '../types/activity.js'
 
 export type QuickAnswers = {
   location?: 'indoor' | 'outdoor'
@@ -42,8 +43,8 @@ export function useSuggestFromAnswers() {
     }
   }
 
-  async function save(activity: AiActivity) {
-    await createActivity(toCreatePayload(activity))
+  async function save(activity: AiActivity): Promise<Activity> {
+    return createActivity(toCreatePayload(activity))
   }
 
   return { suggestion, loading, failed, rateLimitMessage, generate, save }

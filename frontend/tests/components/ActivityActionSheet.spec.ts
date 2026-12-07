@@ -41,6 +41,25 @@ describe('ActivityActionSheet', () => {
     expect(labels).toContain('suggest.actions.chat')
   })
 
+  it('should draw the +3 icon, not a text glyph, on the more-like-this action', () => {
+    // Arrange
+    mockComposable()
+
+    // Act
+    const wrapper = mount(ActivityActionSheet, {
+      props: {
+        // @ts-expect-error partial test activity — only the rendered fields matter
+        activity: { id: 'a1', title: 'Lees een boek' },
+      },
+      ...stubT,
+    })
+
+    // Assert
+    const moreButton = wrapper.find('button[aria-label="suggest.actions.more"]')
+    expect(moreButton.find('svg').exists()).toBe(true)
+    expect(moreButton.text()).toBe('')
+  })
+
   it('should require a confirming second tap before removing the activity', async () => {
     // Arrange
     mockComposable()

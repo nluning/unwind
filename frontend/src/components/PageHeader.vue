@@ -11,7 +11,7 @@
 
     <span v-if="wordmark" class="uw-wordmark">unwind</span>
 
-    <div v-if="back" class="w-[34px]" aria-hidden="true" />
+    <div v-if="back" class="w-[44px]" aria-hidden="true" />
   </header>
 </template>
 
