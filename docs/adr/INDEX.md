@@ -19,3 +19,4 @@ making changes in the listed area.
 | [012](ADR-012-device-first-auth.md) | Auto device-auth on first load; login/onboarding are opt-in menu actions, not gates | router boot, auth flows, onboarding removal, menu structure |
 | [013](ADR-013-anonymous-user-cleanup.md) | Daily in-process job deletes empty anonymous users (no data, no valid session, >30 days old) and expired sessions | anonymous users, sessions, `users` table schema, background jobs |
 | [014](ADR-014-retire-discovery-modes.md) | "Verras me" is the only discovery route; stress/category modes became Suggest-page filters; chat is a contextual action; orphaned pages kept URL-only | router, menu, Suggest page, chat, orphaned `/stress` `/counterbalance` pages |
+| [013](ADR-013-optional-activity-pills.md) | Duration and category pills hidden by default; per-device opt-in switches on the account page (`useDisplayPreferences`, localStorage) | `ActivityChips`, activity cards, account settings |

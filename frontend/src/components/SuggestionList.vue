@@ -18,7 +18,7 @@
 
       <ActivityChips
         :duration="suggestion.duration_minutes"
-        :category="suggestion.category"
+        :categories="suggestion.category ? [suggestion.category] : []"
         flush
       />
 
