@@ -204,6 +204,7 @@
     "storeUsage": "Welke suggesties je accepteert of overslaat, zodat we betere suggesties kunnen doen",
     "storeFeedback": "Hoe je je voelde na een activiteit (beter, hetzelfde of slechter). Alleen jij ziet dit in je eigen overzicht. Wij kijken hier niet naar en delen het niet met AI",
     "storeMemories": "Persoonlijke voorkeuren (\"herinneringen\") — alleen als je daar toestemming voor geeft",
+    "anonymousCleanup": "Een anoniem account zonder opgeslagen gegevens wordt na 30 dagen zonder gebruik automatisch verwijderd.",
     "aiHeading": "Wat we delen met AI",
     "aiExplanation": "De functies waarmee je nieuwe activiteiten laat genereren, maken gebruik van Claude, een AI-model van Anthropic. Wanneer je deze functies gebruikt, stuurt Unwind het volgende naar Anthropic:",
     "aiMessages": "Je chatberichten",
