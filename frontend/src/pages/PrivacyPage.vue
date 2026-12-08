@@ -17,6 +17,7 @@
           <li>{{ $t('privacy.storeFeedback') }}</li>
           <li>{{ $t('privacy.storeMemories') }}</li>
         </ul>
+        <p>{{ $t('privacy.anonymousCleanup') }}</p>
       </section>
 
       <section class="flex flex-col gap-3 text-sm text-uw-ink-soft leading-relaxed">

@@ -113,4 +113,9 @@ The Sonnet decision carries over unchanged to the flows that replaced it:
 `POST /activities/suggest-from-answers` ("Voor hier en nu", one activity) and
 `POST /activities/suggest-from-list` (`SUGGESTION_COUNT` activities) both call
 `claude-sonnet-4-6`, each limited to 10 requests/day per user. The Dutch-quality
-reasoning above still applies; Mode 4 chat (Haiku) is retired.
+reasoning above still applies.
+
+Mode 4 as a top-level *mode* is retired (ADR-014), but the chat itself is not:
+`/chat` and `/chat/stream` still run on Haiku, now reached only through
+"Chat hierover" in the swipe-up sheet on a suggestion, with that activity
+passed as hidden context (plan 25). The Haiku decision for chat is unchanged.

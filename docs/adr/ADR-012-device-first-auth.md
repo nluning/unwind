@@ -85,6 +85,8 @@ on first app load. The flow:
   from the menu. Mode 4 is nobody's primary mode per 001 so this is
   acceptable, but it's a real regression for the few users who relied
   on it.
+- **Abandoned anonymous accounts pile up.** Every first visit creates a
+  `users` row. See ADR-013 (daily cleanup job).
 
 ### Neutral
 
