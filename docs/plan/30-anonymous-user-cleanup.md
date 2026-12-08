@@ -1,6 +1,6 @@
 # Anonymous user cleanup — plan
 
-**Status: PLANNED (2026-11-27).** Decision: [ADR-013](../adr/ADR-013-anonymous-user-cleanup.md).
+**Status: IN PROGRESS (2026-12-08).** Decision: [ADR-013](../adr/ADR-013-anonymous-user-cleanup.md).
 Unblocks the deferred offline 401 re-auth fix from plan 29.
 
 ## Why

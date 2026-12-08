@@ -1,6 +1,6 @@
 # ADR-013: Clean up abandoned anonymous users with a scheduled job
 
-## Status: Proposed (2026-11-27)
+## Status: Accepted (2026-12-08)
 
 ## Context
 
