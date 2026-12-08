@@ -89,6 +89,12 @@ visible.
   that catches has to be measured on production first (plan 30, step 0). If it
   catches too little, a second, longer-retention tier for users with only
   `suggested` events is a follow-up decision, not part of this one.
+  **Measured on production (2026-12-08, plan 30 step 0):** 335 users, of which
+  329 anonymous and 6 with an email. 219 anonymous users are older than 30
+  days with no unexpired session and no owned data, so the job would remove
+  about two thirds of the anonymous rows on its first run. Counting users with
+  only `suggested` events as empty also gives 219, so nobody falls in that
+  group yet and the second tier adds nothing today.
 - **The definition of "has data" is a hand-maintained list of tables.** A
   future table with a `user_id` that is not added to the job would let the
   job delete users who have rows in it (the cascade would silently delete
