@@ -20,7 +20,10 @@
       {{ description }}
     </p>
 
-    <ActivityChips :duration="activity.suggested_duration" />
+    <ActivityChips
+      :duration="activity.suggested_duration"
+      :categories="activity.categories"
+    />
 
     <span
       class="uw-swipe-stamp uw-swipe-stamp--accept"

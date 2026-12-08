@@ -29,6 +29,36 @@
 
       <div class="h-px bg-uw-border-soft" />
 
+      <!-- Settings section: display options, stored on this device (ADR-013). -->
+      <section class="flex flex-col gap-3">
+        <h2 class="font-serif text-lg text-uw-ink m-0">
+          {{ $t('account.settingsHeading') }}
+        </h2>
+
+        <div
+          v-for="setting in displaySettings"
+          :key="setting.label"
+          class="flex items-center justify-between gap-3"
+        >
+          <span class="text-sm text-uw-ink">{{ $t(setting.label) }}</span>
+
+          <button
+            type="button"
+            role="switch"
+            :aria-checked="setting.enabled.value"
+            :aria-label="$t(setting.label)"
+            :data-test="setting.testId"
+            class="uw-toggle"
+            :class="{ 'uw-toggle--on': setting.enabled.value }"
+            @click="setting.set(!setting.enabled.value)"
+          >
+            <span class="uw-toggle__thumb" />
+          </button>
+        </div>
+      </section>
+
+      <div class="h-px bg-uw-border-soft" />
+
       <!-- Memory section -->
       <section class="flex flex-col gap-3">
         <h2 class="font-serif text-lg text-uw-ink m-0">
@@ -44,6 +74,7 @@
             type="button"
             role="switch"
             :aria-checked="memoryEnabled"
+            data-test="memory-toggle"
             class="uw-toggle"
             :class="{ 'uw-toggle--on': memoryEnabled }"
             :disabled="toggleBusy"
@@ -192,6 +223,7 @@ import { useRouter } from 'vue-router'
 import { NetworkError } from '../api/client.js'
 import { useAuth } from '../composables/useAuth.js'
 import { useMemories } from '../composables/useMemories.js'
+import { useDisplayPreferences } from '../composables/useDisplayPreferences.js'
 import PageShell from '../components/PageShell.vue'
 import PageHeader from '../components/PageHeader.vue'
 import ConfirmDeleteButton from '../components/ConfirmDeleteButton.vue'
@@ -206,6 +238,12 @@ import StateError from '../components/StateError.vue'
 
 const router = useRouter()
 const { user, fetchMe, setMemoryEnabled, logout, deleteAccount } = useAuth()
+
+const { showDuration, showCategories, setShowDuration, setShowCategories } = useDisplayPreferences()
+const displaySettings = [
+  { label: 'account.showDuration', testId: 'display-duration', enabled: showDuration, set: setShowDuration },
+  { label: 'account.showCategories', testId: 'display-categories', enabled: showCategories, set: setShowCategories },
+]
 const {
   memories,
   loaded,

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import SuggestionList from '../../src/components/SuggestionList.vue'
+import { useDisplayPreferences } from '../../src/composables/useDisplayPreferences'
 
 const stubT = { global: { mocks: { $t: (key: string) => key } } }
 
@@ -98,7 +99,12 @@ describe('SuggestionList', () => {
   })
 
   it('should show the category as an icon with its name only for screen readers', () => {
-    // Arrange & Act
+    // Arrange
+    const { setShowDuration, setShowCategories } = useDisplayPreferences()
+    setShowDuration(true)
+    setShowCategories(true)
+
+    // Act
     const { wrapper } = mountList()
     const chips = wrapper.findAll('.uw-chip')
 
@@ -106,5 +112,18 @@ describe('SuggestionList', () => {
     expect(chips).toHaveLength(2)
     expect(chips[1]!.find('svg').exists()).toBe(true)
     expect(chips[1]!.find('.sr-only').text()).toBe('categories.Head')
+  })
+
+  it('should show no pills by default', () => {
+    // Arrange
+    const { setShowDuration, setShowCategories } = useDisplayPreferences()
+    setShowDuration(false)
+    setShowCategories(false)
+
+    // Act
+    const { wrapper } = mountList()
+
+    // Assert
+    expect(wrapper.findAll('.uw-chip')).toHaveLength(0)
   })
 })

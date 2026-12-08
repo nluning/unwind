@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import type { Activity } from '../../src/types/activity'
 import ActivityCard from '../../src/components/ActivityCard.vue'
+import ActivityChips from '../../src/components/ActivityChips.vue'
 
 vi.mock('../../src/composables/useActivityTranslation', () => ({
   useActivityTranslation: () => ({
@@ -51,6 +52,17 @@ describe('ActivityCard', () => {
 
     // Assert
     expect(wrapper.emitted('skip')).toHaveLength(1)
+  })
+
+  it('should pass the duration and categories on to the pills', () => {
+    // Arrange & Act
+    const wrapper = shallowMount(ActivityCard, { props: { activity: walkActivity() }, ...stubT })
+
+    // Assert
+    expect(wrapper.findComponent(ActivityChips).props()).toMatchObject({
+      duration: 15,
+      categories: ['Hands'],
+    })
   })
 
   it('should expose correct Dutch labels for screen readers on both buttons', () => {
