@@ -18,7 +18,6 @@
         </template>
       </StateMessage>
 
-      <!-- List -->
       <template v-else>
         <p v-if="deleteOffline" class="text-sm px-6 mt-2" role="status">
           {{ $t('activitiesList.deleteOffline') }}
@@ -36,55 +35,57 @@
             :key="activity.id"
             class="rounded-xl border border-uw-border-soft bg-uw-chip p-4 flex flex-col gap-2"
           >
-            <div class="flex items-start justify-between gap-3">
-              <h3 class="font-serif text-lg text-uw-ink leading-snug">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-sans font-normal text-base text-uw-ink leading-snug">
                 {{ titleFor(activity) }}
               </h3>
-            </div>
 
-            <p
-              v-if="activity.description"
-              class="text-sm text-uw-ink-soft"
-            >
-              {{ descriptionFor(activity) }}
-            </p>
-
-            <div class="uw-chips">
-              <span class="uw-chip">
-                {{ $t('activity.duration', { minutes: activity.suggested_duration }) }}
-              </span>
-              <span
-                v-for="categoryName in activity.categories"
-                :key="categoryName"
-                class="uw-chip"
-              >
-                {{ $t(`categories.${categoryName}`, categoryName) }}
-              </span>
-              <span class="uw-chip">
-                {{ $t('activitiesList.stressRangeLabel', {
-                  min: activity.min_stress_level,
-                  max: activity.max_stress_level,
-                }) }}
-              </span>
-            </div>
-
-            <div class="flex items-center justify-end gap-2 mt-1">
               <IconButton
-                v-if="activity.source !== 'base'"
-                :label="$t('activitiesList.editButton')"
                 variant="ghost"
-                @click="goToEdit(activity.id)"
+                :label="$t(
+                  expandedIds.has(activity.id) ? 'activitiesList.showLess' : 'activitiesList.showMore',
+                  { title: titleFor(activity) },
+                )"
+                :aria-expanded="expandedIds.has(activity.id)"
+                @click="toggleExpanded(activity.id)"
               >
-                <EditIcon :size="22" />
+                <ChevronUpIcon v-if="expandedIds.has(activity.id)" :size="22" />
+                <ChevronDownIcon v-else :size="22" />
               </IconButton>
-
-              <ConfirmDeleteButton
-                icon
-                :label="$t('activitiesList.deleteButton')"
-                :confirm-label="$t('activitiesList.deleteConfirm')"
-                @confirm="handleDelete(activity.id)"
-              />
             </div>
+
+            <template v-if="expandedIds.has(activity.id)">
+              <p
+                v-if="activity.description"
+                class="text-sm text-uw-ink-soft"
+              >
+                {{ descriptionFor(activity) }}
+              </p>
+
+              <ActivityChips
+                :duration="activity.suggested_duration"
+                :categories="activity.categories"
+                flush
+              />
+
+              <div class="flex items-center justify-end gap-2 mt-1">
+                <IconButton
+                  v-if="activity.source !== 'base'"
+                  :label="$t('activitiesList.editButton')"
+                  variant="ghost"
+                  @click="goToEdit(activity.id)"
+                >
+                  <EditIcon :size="22" />
+                </IconButton>
+
+                <ConfirmDeleteButton
+                  icon
+                  :label="$t('activitiesList.deleteButton')"
+                  :confirm-label="$t('activitiesList.deleteConfirm')"
+                  @confirm="handleDelete(activity.id)"
+                />
+              </div>
+            </template>
           </li>
         </ul>
       </template>
@@ -103,9 +104,12 @@ import StateMessage from '../components/StateMessage.vue'
 import PageShell from '../components/PageShell.vue'
 import PageHeader from '../components/PageHeader.vue'
 import ConfirmDeleteButton from '../components/ConfirmDeleteButton.vue'
+import ActivityChips from '../components/ActivityChips.vue'
 import IconButton from '../components/IconButton.vue'
 import PlusIcon from '../components/icons/PlusIcon.vue'
 import EditIcon from '../components/icons/EditIcon.vue'
+import ChevronDownIcon from '../components/icons/ChevronDownIcon.vue'
+import ChevronUpIcon from '../components/icons/ChevronUpIcon.vue'
 
 const router = useRouter()
 const { titleFor, descriptionFor } = useActivityTranslation()
@@ -119,6 +123,7 @@ const {
 } = useActivities()
 
 const deleteOffline = ref(false)
+const expandedIds = ref(new Set<string>())
 
 onMounted(async () => {
   if (!loaded.value) {
@@ -134,6 +139,12 @@ function goToCreate() {
 
 function goToEdit(activityId: string) {
   router.push(`/activities/${activityId}/edit`)
+}
+
+function toggleExpanded(activityId: string) {
+  const next = new Set(expandedIds.value)
+  if (!next.delete(activityId)) next.add(activityId)
+  expandedIds.value = next
 }
 
 async function handleDelete(activityId: string) {

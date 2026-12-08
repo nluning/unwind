@@ -1,7 +1,4 @@
-<!--
-  Dead code for now: nothing renders this yet. It is kept on purpose and will be
-  used when the activity list page is updated (plan 30 / issue #127).
--->
+<!-- Unused: the artifact's "Show" means view/open. Show more/less use the chevrons. -->
 <template>
   <svg
     :width="size"

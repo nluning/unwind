@@ -5,9 +5,12 @@
       {{ $t('activity.duration', { minutes: duration }) }}
     </span>
 
-    <!-- Category: the icon alone; its name stays for screen readers. An unknown
-         category (no icon) falls back to the written name. -->
-    <span v-if="category" class="uw-chip inline-flex items-center">
+    <!-- Icon only, name for screen readers; no icon (unknown category) shows the name. -->
+    <span
+      v-for="category in categories"
+      :key="category"
+      class="uw-chip inline-flex items-center"
+    >
       <component
         :is="categoryIcons[category]"
         v-if="categoryIcons[category]"
@@ -25,10 +28,9 @@
 import LaterIcon from './icons/LaterIcon.vue'
 import { categoryIcons } from './categoryIcons.js'
 
-// The pills under a suggestion: how long it takes, and (when known) its category.
 // `flush` drops the page-edge padding for use inside a card.
 withDefaults(
-  defineProps<{ duration: number; category?: string; flush?: boolean }>(),
-  { category: undefined, flush: false },
+  defineProps<{ duration: number; categories?: string[]; flush?: boolean }>(),
+  { categories: () => [], flush: false },
 )
 </script>
