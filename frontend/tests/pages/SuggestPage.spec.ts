@@ -8,7 +8,7 @@ import ActivityActionSheet from '../../src/components/ActivityActionSheet.vue'
 import StateLoading from '../../src/components/StateLoading.vue'
 import StateError from '../../src/components/StateError.vue'
 import WelcomeCard from '../../src/components/WelcomeCard.vue'
-import TextButton from '../../src/components/TextButton.vue'
+import IconButton from '../../src/components/IconButton.vue'
 import { useActivities } from '../../src/composables/useActivities'
 import { makeUseActivitiesMock } from '../../src/composables/__mocks__/useActivities'
 import {
@@ -177,7 +177,7 @@ describe('SuggestPage', () => {
     expect(wrapper.text()).toContain('filter.noMatch')
 
     // Act
-    await wrapper.findComponent(TextButton).trigger('click')
+    wrapper.findComponent(IconButton).vm.$emit('click')
 
     // Assert
     expect(suggestFilterCategoriesState.value).toEqual([])

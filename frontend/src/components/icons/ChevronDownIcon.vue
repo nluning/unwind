@@ -10,7 +10,7 @@
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <polyline points="6 9 12 15 18 9" />
+    <path d="M6 9.5l6 6 6-6"/>
   </svg>
 </template>
 

@@ -3,33 +3,31 @@
     <PageHeader />
 
     <div class="flex flex-col px-[26px] py-6 gap-8">
-      <h1 class="font-serif text-2xl tracking-tight text-uw-ink m-0">
-        {{ $t('account.heading') }}
-      </h1>
+      <!-- Not shown (the menu already names the page); kept for screen readers. -->
+      <h1 class="sr-only">{{ $t('account.heading') }}</h1>
 
       <!-- Auth / email section -->
       <section class="flex flex-col gap-3">
-        <h2 class="font-serif text-lg text-uw-ink m-0">
-          {{ $t('account.emailSectionHeading') }}
-        </h2>
-
-        <template v-if="user?.email">
-          <p class="text-xs text-uw-ink-mute m-0">{{ $t('account.emailLabel') }}</p>
-          <p class="text-base text-uw-ink m-0">{{ user.email }}</p>
-        </template>
+        <!-- The person icon stands in for the old "E-mailadres" label. -->
+        <p v-if="user?.email" class="flex items-center gap-3 text-base text-uw-ink m-0">
+          <AccountIcon :size="22" aria-hidden="true" />
+          {{ user.email }}
+        </p>
 
         <template v-else>
-          <p class="text-sm text-uw-ink m-0">{{ $t('account.anonymousLabel') }}</p>
           <p class="text-sm text-uw-ink-soft m-0">{{ $t('account.anonymousHint') }}</p>
           <button
             type="button"
-            class="self-start px-5 py-3 rounded-xl text-base cursor-pointer border-none bg-uw-primary text-uw-primary-fg font-medium"
+            class="self-start inline-flex items-center gap-2 px-5 py-3 rounded-xl text-base cursor-pointer border-none bg-uw-primary text-uw-primary-fg font-medium"
             @click="router.push('/login?mode=upgrade')"
           >
+            <AccountIcon :size="22" aria-hidden="true" />
             {{ $t('account.createAccount') }}
           </button>
         </template>
       </section>
+
+      <div class="h-px bg-uw-border-soft" />
 
       <!-- Memory section -->
       <section class="flex flex-col gap-3">
@@ -61,25 +59,26 @@
           class="flex flex-col gap-2 rounded-xl border border-uw-border-soft bg-uw-chip px-4 py-3"
         >
           <p class="text-sm text-uw-ink m-0">{{ $t('account.memoryDisableWarning') }}</p>
-          <div class="flex items-center gap-4 self-end">
-            <button
-              type="button"
-              class="uw-text-button"
+          <div class="flex items-center gap-2 self-end">
+            <IconButton
+              :label="$t('account.memoryDisableCancel')"
+              variant="ghost"
               :disabled="toggleBusy"
+              data-test="memory-disable-cancel"
               @click="confirmDisable = false"
             >
-              {{ $t('account.memoryDisableCancel') }}
-            </button>
-            <button
-              type="button"
-              data-test="memory-disable-confirm"
-              class="uw-text-button"
-              :style="{ color: 'var(--uw-danger, #b4412a)' }"
+              <CloseIcon :size="22" />
+            </IconButton>
+            <IconButton
+              :label="$t('account.memoryDisableConfirm')"
+              variant="ghost"
               :disabled="toggleBusy"
+              data-test="memory-disable-confirm"
+              :style="{ color: 'var(--uw-danger, #b4412a)' }"
               @click="confirmDisableMemory"
             >
-              {{ $t('account.memoryDisableConfirm') }}
-            </button>
+              <TrashIcon :size="22" />
+            </IconButton>
           </div>
         </div>
 
@@ -99,7 +98,8 @@
               >
                 <p class="text-sm text-uw-ink m-0 flex-1">{{ memory.fact }}</p>
                 <ConfirmDeleteButton
-                  class="uw-text-button text-sm shrink-0"
+                  icon
+                  class="shrink-0"
                   :label="$t('account.memoryDeleteButton')"
                   :confirm-label="$t('account.memoryDeleteConfirm')"
                   @confirm="handleDelete(memory.id)"
@@ -121,13 +121,10 @@
               <textarea
                 v-model="newMemory"
                 :placeholder="$t('account.memoryAddPlaceholder')"
-                rows="2"
+                rows="4"
                 maxlength="500"
-                class="uw-input resize-none"
+                class="uw-input resize-none placeholder:text-[13px]"
               />
-              <p class="text-sm text-uw-ink-mute m-0">
-                {{ $t('account.memoryAddExamples') }}
-              </p>
               <p
                 v-if="addError"
                 class="text-sm m-0"
@@ -135,31 +132,25 @@
               >
                 {{ $t(addError) }}
               </p>
-              <button
-                type="submit"
-                class="self-end px-5 py-3 rounded-xl text-base cursor-pointer border-none bg-uw-primary text-uw-primary-fg font-medium disabled:opacity-60 disabled:cursor-not-allowed"
+              <IconButton
+                class="self-end"
+                variant="primary"
+                :label="$t('account.memoryAddButton')"
                 :disabled="adding || !newMemory.trim()"
+                data-test="memory-add"
+                @click="handleAdd"
               >
-                {{ $t('account.memoryAddButton') }}
-              </button>
+                <PlusIcon />
+              </IconButton>
             </form>
           </template>
         </template>
-
-        <p
-          v-else
-          class="text-sm text-uw-ink-mute m-0"
-        >
-          {{ $t('account.memoryDisabled') }}
-        </p>
       </section>
 
       <!-- Danger zone -->
-      <section class="flex flex-col gap-3 pt-2">
-        <h2 class="font-serif text-lg text-uw-ink m-0">
-          {{ $t('account.dangerSectionHeading') }}
-        </h2>
+      <div class="h-px bg-uw-border-soft" />
 
+      <section class="flex flex-col gap-3">
         <button
           v-if="user?.email"
           type="button"
@@ -171,6 +162,7 @@
         </button>
 
         <ConfirmDeleteButton
+          leading-icon
           class="self-start uw-text-button"
           :label="$t('account.deleteAccount')"
           :confirm-label="$t('account.deleteConfirm')"
@@ -185,8 +177,9 @@
       <!-- Privacy lives here now (out of the menu, report 009) — a quiet footer link. -->
       <router-link
         to="/privacy"
-        class="self-start text-sm text-uw-ink-mute no-underline transition-colors hover:text-uw-ink-soft"
+        class="self-start inline-flex items-center gap-2 text-sm text-uw-ink-mute no-underline transition-colors hover:text-uw-ink-soft"
       >
+        <ShieldIcon :size="18" />
         {{ $t('privacy.link') }}
       </router-link>
     </div>
@@ -202,6 +195,12 @@ import { useMemories } from '../composables/useMemories.js'
 import PageShell from '../components/PageShell.vue'
 import PageHeader from '../components/PageHeader.vue'
 import ConfirmDeleteButton from '../components/ConfirmDeleteButton.vue'
+import IconButton from '../components/IconButton.vue'
+import AccountIcon from '../components/icons/menu/AccountIcon.vue'
+import PlusIcon from '../components/icons/PlusIcon.vue'
+import CloseIcon from '../components/icons/CloseIcon.vue'
+import TrashIcon from '../components/icons/TrashIcon.vue'
+import ShieldIcon from '../components/icons/ShieldIcon.vue'
 import StateLoading from '../components/StateLoading.vue'
 import StateError from '../components/StateError.vue'
 

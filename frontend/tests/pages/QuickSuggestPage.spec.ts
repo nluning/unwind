@@ -11,6 +11,10 @@ import StateError from '../../src/components/StateError.vue'
 import SuggestionAccepted from '../../src/components/SuggestionAccepted.vue'
 import { useSuggestFromAnswers } from '../../src/composables/useSuggestFromAnswers'
 import type { AiActivity } from '../../src/utils/parseActivity'
+import type { Activity } from '../../src/types/activity'
+import IconButton from '../../src/components/IconButton.vue'
+import SuggestionList from '../../src/components/SuggestionList.vue'
+import { api } from '../../src/api/client'
 
 vi.mock('../../src/composables/useSuggestFromAnswers')
 vi.mock('vue-router', () => ({ useRouter: vi.fn() }))
@@ -59,7 +63,7 @@ function mockAnswers(overrides: Partial<ReturnType<typeof useSuggestFromAnswers>
     failed: ref(false),
     rateLimitMessage: ref<string | null>(null),
     generate: vi.fn(async () => {}),
-    save: vi.fn(async () => {}),
+    save: vi.fn(async () => ({}) as Activity),
     ...overrides,
   }
   vi.mocked(useSuggestFromAnswers).mockReturnValue(mocked)
@@ -163,9 +167,9 @@ describe('QuickSuggestPage', () => {
     expect(wrapper.text()).toContain('Je hebt vandaag genoeg suggesties gehad.')
   })
 
-  it('should show the suggestion result and let the user save it', async () => {
+  it('should show the suggestion on the same card as the suggest-from-list page', async () => {
     // Arrange
-    const save = vi.fn(async () => {})
+    const save = vi.fn(async () => ({}) as Activity)
     mockAnswers({ suggestion: ref(suggestion), save })
     const wrapper = mountPage()
     await pick(wrapper, 'indoor')
@@ -173,27 +177,30 @@ describe('QuickSuggestPage', () => {
     await pick(wrapper, 'no_preference')
 
     // Assert
-    expect(wrapper.text()).toContain('Even wandelen')
-
-    // Act
-    await wrapper.find('[data-test="save"]').trigger('click')
-
-    // Assert
-    expect(save).toHaveBeenCalledWith(suggestion)
+    const list = wrapper.findComponent(SuggestionList)
+    expect(list.props('suggestions')).toEqual([suggestion])
+    expect(list.props('save')).toBe(save)
   })
 
-  it('should show the confirmation screen when the user commits to doing it now', async () => {
+  it('should log the accept and show the confirmation when the user chooses to do it now', async () => {
     // Arrange
     mockAnswers({ suggestion: ref(suggestion) })
+    vi.mocked(api).mockResolvedValueOnce({ id: 'event-1' })
     const wrapper = mountPage()
     await pick(wrapper, 'indoor')
     await pick(wrapper, 'alone')
     await pick(wrapper, 'no_preference')
+    const created = { id: 'a1', title: 'Even wandelen', source: 'ai' } as unknown as Activity
 
     // Act
-    await wrapper.find('[data-test="do-now"]').trigger('click')
+    wrapper.findComponent(SuggestionList).vm.$emit('accept', created)
+    await nextTick()
 
     // Assert
+    expect(vi.mocked(api)).toHaveBeenCalledWith('/usage-events', {
+      method: 'POST',
+      body: JSON.stringify({ activity_id: 'a1', action: 'accepted', mode: 'mode1' }),
+    })
     expect(wrapper.findComponent(SuggestionAccepted).exists()).toBe(true)
   })
 
@@ -206,7 +213,10 @@ describe('QuickSuggestPage', () => {
     await pick(wrapper, 'no_preference')
 
     // Act
-    await wrapper.find('[data-test="regenerate"]').trigger('click')
+    wrapper
+      .findAllComponents(IconButton)
+      .find((button) => button.attributes('data-test') === 'regenerate')!
+      .vm.$emit('click')
 
     // Assert
     expect(answers.generate).toHaveBeenLastCalledWith(

@@ -5,14 +5,15 @@
     <p class="text-sm text-uw-ink-mute">
       <slot>{{ $t('suggest.error') }}</slot>
     </p>
-    <TextButton @click="emit('retry')">
-      <slot name="action">{{ $t('suggest.retry') }}</slot>
-    </TextButton>
+    <IconButton :label="$t('suggest.retry')" @click="emit('retry')">
+      <RetryIcon />
+    </IconButton>
   </div>
 </template>
 
 <script setup lang="ts">
-import TextButton from './TextButton.vue'
+import IconButton from './IconButton.vue'
+import RetryIcon from './icons/RetryIcon.vue'
 
 const emit = defineEmits<{ retry: [] }>()
 </script>

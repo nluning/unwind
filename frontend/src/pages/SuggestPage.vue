@@ -20,9 +20,9 @@
         <StateMessage v-else-if="pool.length === 0">
           {{ $t('filter.noMatch') }}
           <template #action>
-            <TextButton @click="clearFilters">
-              {{ $t('filter.clear') }}
-            </TextButton>
+            <IconButton :label="$t('filter.clear')" @click="clearFilters">
+              <ClearFiltersIcon />
+            </IconButton>
           </template>
         </StateMessage>
 
@@ -85,7 +85,8 @@ import StateError from '../components/StateError.vue'
 import StateMessage from '../components/StateMessage.vue'
 import SuggestionAccepted from '../components/SuggestionAccepted.vue'
 import SuggestFilters from '../components/SuggestFilters.vue'
-import TextButton from '../components/TextButton.vue'
+import IconButton from '../components/IconButton.vue'
+import ClearFiltersIcon from '../components/icons/ClearFiltersIcon.vue'
 import PageShell from '../components/PageShell.vue'
 import PageHeader from '../components/PageHeader.vue'
 import WelcomeCard from '../components/WelcomeCard.vue'

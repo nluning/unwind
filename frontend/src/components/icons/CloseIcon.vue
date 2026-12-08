@@ -2,7 +2,7 @@
   <svg
     :width="size"
     :height="size"
-    viewBox="0 0 16 16"
+    viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
     :stroke-width="strokeWidth"
@@ -10,14 +10,13 @@
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <line x1="3" y1="3" x2="13" y2="13" />
-    <line x1="13" y1="3" x2="3" y2="13" />
+    <path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>
   </svg>
 </template>
 
 <script setup lang="ts">
 withDefaults(
   defineProps<{ size?: number | string; strokeWidth?: number | string }>(),
-  { size: 16, strokeWidth: 2 },
+  { size: 16, strokeWidth: 3 },
 )
 </script>

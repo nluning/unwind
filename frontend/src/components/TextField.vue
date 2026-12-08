@@ -1,6 +1,6 @@
 <template>
   <label class="flex flex-col gap-1.5">
-    <span class="text-xs text-uw-ink-mute">{{ label }}</span>
+    <span :class="labelHidden ? 'sr-only' : 'text-xs text-uw-ink-mute'">{{ label }}</span>
     <textarea
       v-if="multiline"
       :value="modelValue"
@@ -30,8 +30,11 @@ withDefaults(
     type?: string
     multiline?: boolean
     rows?: number
+    // Visually hidden label: the field is named by its placeholder or a nearby
+    // heading, but screen readers still get the label.
+    labelHidden?: boolean
   }>(),
-  { type: 'text', multiline: false, rows: 3 },
+  { type: 'text', multiline: false, rows: 3, labelHidden: false },
 )
 
 const emit = defineEmits<{

@@ -41,55 +41,34 @@
       <StateError v-else @retry="runGenerate" />
     </template>
 
-    <!-- Done — the user chose "doe dit nu". Calm confirmation, no recording
-         (the suggestion is an ephemeral draft with no id). -->
+    <!-- Done — the user chose "nu doen": the suggestion was saved and the accept logged. -->
     <SuggestionAccepted v-else-if="phase === 'doing'" @back="$router.push({ name: 'suggest' })" />
 
     <!-- Result — the single suggestion. -->
     <template v-else-if="phase === 'result' && suggestion">
-      <p class="uw-prompt">{{ $t('quickSuggest.resultHeading') }}</p>
+      <!-- The same card as "Laat mijn lijst groeien" (one suggestion instead of
+           three): play saves it AND does it now, plus only saves it. Keyed per
+           generation so a fresh suggestion starts with fresh buttons. -->
+      <div class="h-20" aria-hidden="true" />
+      <h1 class="sr-only">{{ suggestion.title }}</h1>
 
-      <div class="flex-1 flex flex-col gap-4 px-6">
-        <h1 class="uw-title !pt-2">{{ suggestion.title }}</h1>
-
-        <p v-if="suggestion.description" class="uw-body !pt-0 !px-0">
-          {{ suggestion.description }}
-        </p>
-
-        <div class="uw-chips">
-          <span class="uw-chip">
-            {{ $t('activity.duration', { minutes: suggestion.duration_minutes }) }}
-          </span>
-          <span class="uw-chip">
-            {{ $t(`categories.${suggestion.category}`, suggestion.category) }}
-          </span>
-        </div>
-
-        <div class="uw-actions mt-auto mb-2">
-          <button data-test="do-now" class="uw-actions__primary" @click="phase = 'doing'">
-            <span class="uw-badge" aria-hidden="true"><CheckIcon /></span>
-            {{ $t('quickSuggest.doNow') }}
-          </button>
-
-          <button
-            v-if="!saved"
-            data-test="save"
-            class="uw-actions__secondary"
-            :disabled="saving"
-            @click="handleSave"
-          >
-            {{ saving ? '…' : $t('quickSuggest.add') }}
-          </button>
-          <span v-else class="text-center text-sm text-uw-primary py-2">
-            {{ $t('quickSuggest.added') }}
-          </span>
-        </div>
-      </div>
+      <SuggestionList
+        :key="generation"
+        :suggestions="[suggestion]"
+        :save="save"
+        class="px-6 pb-4 mt-2"
+        @accept="handleAccept"
+      />
 
       <div class="px-6 pb-8 flex justify-center">
-        <button data-test="regenerate" class="uw-text-button text-sm" @click="runGenerate">
-          {{ $t('quickSuggest.regenerate') }}
-        </button>
+        <IconButton
+          data-test="regenerate"
+          variant="ghost"
+          :label="$t('quickSuggest.regenerate')"
+          @click="runGenerate"
+        >
+          <RegenerateIcon :size="30" />
+        </IconButton>
       </div>
     </template>
   </PageShell>
@@ -100,7 +79,9 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useSuggestFromAnswers, type QuickAnswers } from '../composables/useSuggestFromAnswers.js'
-import type { AiActivity } from '../utils/parseActivity.js'
+import { api } from '../api/client.js'
+import { usePostActivityFeedback } from '../composables/usePostActivityFeedback.js'
+import type { Activity } from '../types/activity.js'
 import PageShell from '../components/PageShell.vue'
 import PageHeader from '../components/PageHeader.vue'
 import QuestionStepHeader from '../components/QuestionStepHeader.vue'
@@ -110,7 +91,9 @@ import StateLoading from '../components/StateLoading.vue'
 import StateError from '../components/StateError.vue'
 import StateMessage from '../components/StateMessage.vue'
 import SuggestionAccepted from '../components/SuggestionAccepted.vue'
-import CheckIcon from '../components/icons/CheckIcon.vue'
+import SuggestionList from '../components/SuggestionList.vue'
+import IconButton from '../components/IconButton.vue'
+import RegenerateIcon from '../components/icons/RegenerateIcon.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -172,8 +155,24 @@ const currentQuestion = computed(() => {
   }
 })
 
-const saved = ref(false)
-const saving = ref(false)
+// Bumped on each generation so SuggestionList remounts with fresh buttons.
+const generation = ref(0)
+
+const { trackAccepted } = usePostActivityFeedback()
+
+// "Nu doen" on the card: it is already saved, so log the accept (like the suggest
+// page does) and remember the event so "klaar" on the confirmation can ask how
+// it went. `mode` is a legacy-required field on usage_events; 'mode1' is the hub's.
+function handleAccept(activity: Activity) {
+  trackAccepted(
+    activity,
+    api<{ id: string }>('/usage-events', {
+      method: 'POST',
+      body: JSON.stringify({ activity_id: activity.id, action: 'accepted', mode: 'mode1' }),
+    }),
+  )
+  phase.value = 'doing'
+}
 
 function handlePick(value: string) {
   answers.value[currentQuestion.value.key] = value as AnswerValue
@@ -220,26 +219,12 @@ async function runGenerate() {
   if (shown && !seen.value.includes(shown)) seen.value.push(shown)
 
   phase.value = 'loading'
-  saved.value = false
-  saving.value = false
+  generation.value++
   await generate(toPayload(), seen.value)
   if (failed.value) {
     phase.value = 'failed'
   } else {
     phase.value = 'result'
-  }
-}
-
-async function handleSave() {
-  if (!suggestion.value) return
-  saving.value = true
-  try {
-    await save(suggestion.value as AiActivity)
-    saved.value = true
-  } catch {
-    // Leave the button so the user can retry.
-  } finally {
-    saving.value = false
   }
 }
 </script>
