@@ -17,6 +17,7 @@
           <li>{{ $t('privacy.storeFeedback') }}</li>
           <li>{{ $t('privacy.storeMemories') }}</li>
         </ul>
+        <p>{{ $t('privacy.anonymousCleanup') }}</p>
       </section>
 
       <section class="flex flex-col gap-3 text-sm text-uw-ink-soft leading-relaxed">
@@ -44,6 +45,9 @@
       <section class="flex flex-col gap-3 text-sm text-uw-ink-soft leading-relaxed">
         <h2 class="text-base text-uw-ink m-0">{{ $t('privacy.contactHeading') }}</h2>
         <p>{{ $t('privacy.contactExplanation') }}</p>
+        <p>
+          <a :href="`mailto:${contactEmail}`" class="text-uw-ink underline">{{ contactEmail }}</a>
+        </p>
       </section>
 
       <router-link
@@ -62,4 +66,5 @@ import PageShell from '../components/PageShell.vue'
 import PageHeader from '../components/PageHeader.vue'
 
 const router = useRouter()
+const contactEmail = 'unwind.nu@proton.me'
 </script>

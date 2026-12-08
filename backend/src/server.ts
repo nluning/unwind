@@ -1,6 +1,7 @@
 import './instrument.js'
 import { buildApp } from './app.js'
 import { validateEnv } from './config.js'
+import { scheduleCleanup } from './jobs/scheduleCleanup.js'
 
 validateEnv()
 
@@ -12,3 +13,5 @@ try {
   fastify.log.error(err)
   process.exit(1)
 }
+
+scheduleCleanup(fastify)

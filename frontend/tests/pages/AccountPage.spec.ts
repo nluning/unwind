@@ -8,6 +8,7 @@ import IconButton from '../../src/components/IconButton.vue'
 import ConfirmDeleteButton from '../../src/components/ConfirmDeleteButton.vue'
 import { useAuth } from '../../src/composables/useAuth'
 import { useMemories, type Memory } from '../../src/composables/useMemories'
+import { useDisplayPreferences } from '../../src/composables/useDisplayPreferences'
 
 vi.mock('../../src/composables/useAuth')
 vi.mock('../../src/composables/useMemories')
@@ -100,6 +101,30 @@ describe('AccountPage', () => {
     expect(wrapper.text()).toContain('noor@example.com')
   })
 
+  it('should let the user opt in to the duration and category pills', async () => {
+    // Arrange
+    mockAuth()
+    mockMemories()
+    const { showDuration, showCategories, setShowDuration, setShowCategories } =
+      useDisplayPreferences()
+    setShowDuration(false)
+    setShowCategories(false)
+    const wrapper = mountPage()
+    const [durationSwitch, categorySwitch] = wrapper.findAll('[data-test^="display-"]')
+
+    // Assert
+    expect(durationSwitch!.attributes('aria-checked')).toBe('false')
+    expect(categorySwitch!.attributes('aria-checked')).toBe('false')
+
+    // Act
+    await durationSwitch!.trigger('click')
+
+    // Assert
+    expect(showDuration.value).toBe(true)
+    expect(showCategories.value).toBe(false)
+    expect(durationSwitch!.attributes('aria-checked')).toBe('true')
+  })
+
   it('should require a second confirmation before disabling memory', async () => {
     // Arrange
     const setMemoryEnabled = vi.fn(async () => {})
@@ -116,7 +141,7 @@ describe('AccountPage', () => {
     const wrapper = mountPage()
 
     // Act
-    await wrapper.find('[role="switch"]').trigger('click')
+    await wrapper.find('[data-test="memory-toggle"]').trigger('click')
 
     // Assert
     expect(setMemoryEnabled).not.toHaveBeenCalled()
