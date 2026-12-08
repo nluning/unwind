@@ -103,7 +103,7 @@ read the relevant ADR first.** Summary:
 - Vue 3 + Fastify + PostgreSQL + Claude API
 - PWA, offline-first for the "Verras me" loop (ADR-007 amended)
 - Raw SQL (no ORM) — intentional; direct control over queries
-- Claude Haiku for Mode 4 chat (retired), Sonnet for AI activity generation (`suggest-from-answers` / `suggest-from-list`)
+- Claude Haiku for the contextual chat ("Chat hierover" on a suggestion; Mode 4 as a top-level mode is retired, ADR-014), Sonnet for AI activity generation (`suggest-from-answers` / `suggest-from-list`)
 - Docker on VPS, incremental deployment from Stage 0
 
 ## Memory
